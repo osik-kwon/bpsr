@@ -60,7 +60,7 @@ footer { margin-top: 48px; font-size: 12.5px; color: var(--muted); }
   <div class="verdict">
     <strong>결론</strong>
     <ul>
-      <li>매트릭스에는 <b>루노를 쓰지 않습니다.</b> 투영에는 <b>빛을 되짚는 잔여 인자</b>가, 경험치에는 <b>빛의 프리즘</b>이 듭니다.</li>
+      <li>투영에는 <b>빛을 되짚는 잔여 인자</b>가, 경험치에는 <b>빛의 프리즘</b>이 듭니다. 프리즘을 거래소에서 <b>개당 18,000루노</b>에 산다고 보면, 누적 보상 프리즘 300개를 빼고 <b>Lv10까지 약 1,602만 루노, Lv16까지 약 5,742만 루노</b>입니다.</li>
       <li>경험치는 <b>축복 투영(프리즘 1개 사용)</b>에서만 오릅니다. 1회에 +10입니다. 일반 투영은 경험치가 없습니다.</li>
       <li>Lv10까지 프리즘 <b>1,190개</b>와 잔여 인자 <b>24,340개</b>가 듭니다. Lv16까지는 프리즘 <b>3,490개</b>와 잔여 인자 <b>92,900개</b>입니다.</li>
       <li><span class="q4">노랑</span>은 Lv10부터 일반 투영에서도 나옵니다. <span class="q5">빨강</span>은 Lv11~15 축복 투영에서 0.2~2%, Lv16에서 5.5%입니다.</li>
@@ -82,24 +82,25 @@ footer { margin-top: 48px; font-size: 12.5px; color: var(--muted); }
 
   <h2>2. 레벨별 재화 소모</h2>
   <p>축복 투영 1회 = 그 레벨의 잔여 인자 + 빛의 프리즘 1개 = 경험치 +10. 그래서 「필요 프리즘 = 다음 레벨 경험치 ÷ 10」이고, 잔여 인자는 그 횟수에 투영 1회 비용을 곱한 값입니다.</p>
+  <p>「누적 구매 프리즘」은 그 레벨까지 받은 누적 보상 프리즘(1~30단계, 단계마다 10개)을 뺀 개수이고, 「누적 루노」는 거래소 시세 <b>빛의 프리즘 1개 = 18,000루노</b>(2026-11-23 기준)로 곱한 값입니다. 시세가 바뀌면 구매 개수에 새 시세를 곱하면 됩니다. 잔여 인자 비용은 루노에 넣지 않았습니다.</p>
   <div class="tw"><table>
-    <thead><tr><th>구간</th><th class="n">투영 1회<br>잔여 인자</th><th class="n">필요<br>경험치</th><th class="n">프리즘<br>(= 축복 투영 횟수)</th><th class="n">구간<br>잔여 인자</th><th class="n">누적<br>프리즘</th><th class="n">누적<br>잔여 인자</th></tr></thead>
+    <thead><tr><th>구간</th><th class="n">투영 1회<br>잔여 인자</th><th class="n">필요<br>경험치</th><th class="n">프리즘<br>(= 축복 투영 횟수)</th><th class="n">구간<br>잔여 인자</th><th class="n">누적<br>프리즘</th><th class="n">누적<br>잔여 인자</th><th class="n">누적 구매<br>프리즘</th><th class="n">누적<br>루노</th></tr></thead>
     <tbody>
-      <tr><td>Lv1→2</td><td class="n">10</td><td class="n">200</td><td class="n">20</td><td class="n">200</td><td class="n">20</td><td class="n">200</td></tr>
-      <tr><td>Lv2→3</td><td class="n">12</td><td class="n">500</td><td class="n">50</td><td class="n">600</td><td class="n">70</td><td class="n">800</td></tr>
-      <tr><td>Lv3→4</td><td class="n">14</td><td class="n">900</td><td class="n">90</td><td class="n">1,260</td><td class="n">160</td><td class="n">2,060</td></tr>
-      <tr><td>Lv4→5</td><td class="n">16</td><td class="n">1,100</td><td class="n">110</td><td class="n">1,760</td><td class="n">270</td><td class="n">3,820</td></tr>
-      <tr><td>Lv5→6</td><td class="n">18</td><td class="n">1,400</td><td class="n">140</td><td class="n">2,520</td><td class="n">410</td><td class="n">6,340</td></tr>
-      <tr><td>Lv6→7</td><td class="n">20</td><td class="n">1,800</td><td class="n">180</td><td class="n">3,600</td><td class="n">590</td><td class="n">9,940</td></tr>
-      <tr><td>Lv7→8</td><td class="n">22</td><td class="n">2,000</td><td class="n">200</td><td class="n">4,400</td><td class="n">790</td><td class="n">14,340</td></tr>
-      <tr><td>Lv8→9</td><td class="n">24</td><td class="n">2,000</td><td class="n">200</td><td class="n">4,800</td><td class="n">990</td><td class="n">19,140</td></tr>
-      <tr class="hl"><td>Lv9→10</td><td class="n">26</td><td class="n">2,000</td><td class="n">200</td><td class="n">5,200</td><td class="n">1,190</td><td class="n">24,340</td></tr>
-      <tr class="hl"><td>Lv10→11</td><td class="n">28</td><td class="n">2,200</td><td class="n">220</td><td class="n">6,160</td><td class="n">1,410</td><td class="n">30,500</td></tr>
-      <tr><td>Lv11→12</td><td class="n">30</td><td class="n">2,600</td><td class="n">260</td><td class="n">7,800</td><td class="n">1,670</td><td class="n">38,300</td></tr>
-      <tr><td>Lv12→13</td><td class="n">30</td><td class="n">3,200</td><td class="n">320</td><td class="n">9,600</td><td class="n">1,990</td><td class="n">47,900</td></tr>
-      <tr><td>Lv13→14</td><td class="n">30</td><td class="n">4,000</td><td class="n">400</td><td class="n">12,000</td><td class="n">2,390</td><td class="n">59,900</td></tr>
-      <tr><td>Lv14→15</td><td class="n">30</td><td class="n">5,000</td><td class="n">500</td><td class="n">15,000</td><td class="n">2,890</td><td class="n">74,900</td></tr>
-      <tr class="hl"><td>Lv15→16</td><td class="n">30</td><td class="n">6,000</td><td class="n">600</td><td class="n">18,000</td><td class="n">3,490</td><td class="n">92,900</td></tr>
+      <tr><td>Lv1→2</td><td class="n">10</td><td class="n">200</td><td class="n">20</td><td class="n">200</td><td class="n">20</td><td class="n">200</td><td class="n">10</td><td class="n">0.18M</td></tr>
+      <tr><td>Lv2→3</td><td class="n">12</td><td class="n">500</td><td class="n">50</td><td class="n">600</td><td class="n">70</td><td class="n">800</td><td class="n">30</td><td class="n">0.54M</td></tr>
+      <tr><td>Lv3→4</td><td class="n">14</td><td class="n">900</td><td class="n">90</td><td class="n">1,260</td><td class="n">160</td><td class="n">2,060</td><td class="n">80</td><td class="n">1.44M</td></tr>
+      <tr><td>Lv4→5</td><td class="n">16</td><td class="n">1,100</td><td class="n">110</td><td class="n">1,760</td><td class="n">270</td><td class="n">3,820</td><td class="n">140</td><td class="n">2.52M</td></tr>
+      <tr><td>Lv5→6</td><td class="n">18</td><td class="n">1,400</td><td class="n">140</td><td class="n">2,520</td><td class="n">410</td><td class="n">6,340</td><td class="n">240</td><td class="n">4.32M</td></tr>
+      <tr><td>Lv6→7</td><td class="n">20</td><td class="n">1,800</td><td class="n">180</td><td class="n">3,600</td><td class="n">590</td><td class="n">9,940</td><td class="n">380</td><td class="n">6.84M</td></tr>
+      <tr><td>Lv7→8</td><td class="n">22</td><td class="n">2,000</td><td class="n">200</td><td class="n">4,400</td><td class="n">790</td><td class="n">14,340</td><td class="n">530</td><td class="n">9.54M</td></tr>
+      <tr><td>Lv8→9</td><td class="n">24</td><td class="n">2,000</td><td class="n">200</td><td class="n">4,800</td><td class="n">990</td><td class="n">19,140</td><td class="n">700</td><td class="n">12.60M</td></tr>
+      <tr class="hl"><td>Lv9→10</td><td class="n">26</td><td class="n">2,000</td><td class="n">200</td><td class="n">5,200</td><td class="n">1,190</td><td class="n">24,340</td><td class="n">890</td><td class="n">16.02M</td></tr>
+      <tr class="hl"><td>Lv10→11</td><td class="n">28</td><td class="n">2,200</td><td class="n">220</td><td class="n">6,160</td><td class="n">1,410</td><td class="n">30,500</td><td class="n">1,110</td><td class="n">19.98M</td></tr>
+      <tr><td>Lv11→12</td><td class="n">30</td><td class="n">2,600</td><td class="n">260</td><td class="n">7,800</td><td class="n">1,670</td><td class="n">38,300</td><td class="n">1,370</td><td class="n">24.66M</td></tr>
+      <tr><td>Lv12→13</td><td class="n">30</td><td class="n">3,200</td><td class="n">320</td><td class="n">9,600</td><td class="n">1,990</td><td class="n">47,900</td><td class="n">1,690</td><td class="n">30.42M</td></tr>
+      <tr><td>Lv13→14</td><td class="n">30</td><td class="n">4,000</td><td class="n">400</td><td class="n">12,000</td><td class="n">2,390</td><td class="n">59,900</td><td class="n">2,090</td><td class="n">37.62M</td></tr>
+      <tr><td>Lv14→15</td><td class="n">30</td><td class="n">5,000</td><td class="n">500</td><td class="n">15,000</td><td class="n">2,890</td><td class="n">74,900</td><td class="n">2,590</td><td class="n">46.62M</td></tr>
+      <tr class="hl"><td>Lv15→16</td><td class="n">30</td><td class="n">6,000</td><td class="n">600</td><td class="n">18,000</td><td class="n">3,490</td><td class="n">92,900</td><td class="n">3,190</td><td class="n">57.42M</td></tr>
     </tbody>
   </table></div>
   <ul class="note">
@@ -110,13 +111,13 @@ footer { margin-top: 48px; font-size: 12.5px; color: var(--muted); }
 
   <h2>3. 목표별 총 소모</h2>
   <div class="tw"><table>
-    <thead><tr><th>목표</th><th class="n">누적 프리즘</th><th class="n">누적 잔여 인자</th><th>얻는 것</th></tr></thead>
+    <thead><tr><th>목표</th><th class="n">누적 프리즘</th><th class="n">누적 잔여 인자</th><th class="n">구매 프리즘</th><th class="n">루노</th><th>얻는 것</th></tr></thead>
     <tbody>
-      <tr><td>누적 보상 14단계 (경험치 2,990, Lv5 중반)</td><td class="n">299</td><td class="n">4,342</td><td>정련의 광격자・<span class="q3">탁월</span> ×2</td></tr>
-      <tr><td>Lv10 도달 = 누적 보상 31단계</td><td class="n">1,190</td><td class="n">24,340</td><td>일반 투영에서 <span class="q4">노랑</span> 등장, 정련의 광격자・<span class="q4">에픽</span> ×1</td></tr>
-      <tr><td>Lv11 도달</td><td class="n">1,410</td><td class="n">30,500</td><td>축복 투영에서 <span class="q5">빨강</span> 0.2%</td></tr>
-      <tr class="hl"><td>누적 보상 46단계 (경험치 20,430 = Lv13 + 530)</td><td class="n">2,043</td><td class="n">49,490</td><td>정련의 광격자・<span class="q5">불멸</span> ×1 (불멸 1개 확정)</td></tr>
-      <tr class="hl"><td>Lv16 도달 = 누적 보상 60단계</td><td class="n">3,490</td><td class="n">92,900</td><td>정련의 광격자・<span class="q5">불멸</span> ×2, 일반 투영 <span class="q5">빨강</span> 5.5%</td></tr>
+      <tr><td>누적 보상 14단계 (경험치 2,990, Lv5 중반)</td><td class="n">299</td><td class="n">4,342</td><td class="n">159</td><td class="n">2.86M</td><td>정련의 광격자・<span class="q3">탁월</span> ×2</td></tr>
+      <tr><td>Lv10 도달 = 누적 보상 31단계</td><td class="n">1,190</td><td class="n">24,340</td><td class="n">890</td><td class="n">16.02M</td><td>일반 투영에서 <span class="q4">노랑</span> 등장, 정련의 광격자・<span class="q4">에픽</span> ×1</td></tr>
+      <tr><td>Lv11 도달</td><td class="n">1,410</td><td class="n">30,500</td><td class="n">1,110</td><td class="n">19.98M</td><td>축복 투영에서 <span class="q5">빨강</span> 0.2%</td></tr>
+      <tr class="hl"><td>누적 보상 46단계 (경험치 20,430 = Lv13 + 530)</td><td class="n">2,043</td><td class="n">49,490</td><td class="n">1,743</td><td class="n">31.37M</td><td>정련의 광격자・<span class="q5">불멸</span> ×1 (불멸 1개 확정)</td></tr>
+      <tr class="hl"><td>Lv16 도달 = 누적 보상 60단계</td><td class="n">3,490</td><td class="n">92,900</td><td class="n">3,190</td><td class="n">57.42M</td><td>정련의 광격자・<span class="q5">불멸</span> ×2, 일반 투영 <span class="q5">빨강</span> 5.5%</td></tr>
     </tbody>
   </table></div>
   <p class="note">목표가 레벨 중간이면 그 레벨의 투영 비용으로 남은 경험치를 채운다고 계산했습니다. 예: 14단계 = Lv5 도달(누적 2,700, 잔여 인자 3,820) + 남은 290(29회 × 18 = 522).</p>
