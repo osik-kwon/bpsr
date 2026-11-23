@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>심상 매트릭스 확률·비용</title>
+<meta name="description" content="한섭 S4 클라 데이터로 정리한 심상 매트릭스 레벨별 영흔 등급 확률과 잔여 인자·빛의 프리즘 소모량">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root {
+  --bg: #ECEEF2; --surface: #FFFFFF; --ink: #1C2130; --muted: #586074; --line: #CBD1DC;
+  --accent: #B8306F; --chip: #E1E5ED;
+  --q2: #4F7FD6; --q3: #8A5CE6; --q4: #B88A00; --q5: #D9603A;
+  --f-display: "Do Hyeon", "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #131722; --surface: #1B2030; --ink: #E5E8F0; --muted: #9AA2B6; --line: #2D3446;
+    --accent: #EC5C9F; --chip: #252B3D; --q2: #ADCAFF; --q3: #AB85F6; --q4: #EED335; --q5: #EF8E60; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #131722; --surface: #1B2030; --ink: #E5E8F0; --muted: #9AA2B6; --line: #2D3446;
+  --accent: #EC5C9F; --chip: #252B3D; --q2: #ADCAFF; --q3: #AB85F6; --q4: #EED335; --q5: #EF8E60; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15.5px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 36px 16px 72px; }
+.home { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-decoration: none; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; margin-top: 14px; }
+h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(32px, 6vw, 46px); line-height: 1.15; margin: 6px 0 12px; }
+h2 { font-family: var(--f-display); font-weight: 400; font-size: 26px; margin: 44px 0 10px; padding-top: 12px; border-top: 3px solid var(--ink); }
+p { margin: 8px 0; }
+.lede { color: var(--muted); }
+.verdict { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 8px; padding: 16px 18px; margin: 18px 0; }
+.verdict strong { font-size: 17px; }
+.tw { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; font-size: 14px; background: var(--surface); min-width: 100%; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--chip); }
+td.n, th.n { font-family: var(--f-mono); font-size: 13px; white-space: nowrap; text-align: right; }
+tr.hl td { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.q2 { color: var(--q2); font-weight: 700; } .q3 { color: var(--q3); font-weight: 700; }
+.q4 { color: var(--q4); font-weight: 700; } .q5 { color: var(--q5); font-weight: 700; }
+.z { color: var(--muted); opacity: .55; }
+code { font-family: var(--f-mono); font-size: 13px; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+ul { padding-left: 20px; margin: 8px 0; }
+li { margin: 4px 0; }
+.note { color: var(--muted); font-size: 13.5px; }
+footer { margin-top: 48px; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="../">← BPSR 노트</a>
+  <div class="eyebrow">한섭 S4 클라 1.0.46215 데이터</div>
+  <h1>심상 매트릭스 확률·비용</h1>
+  <p class="lede">레벨별로 영흔이 어떤 색으로 나오는지, 레벨을 올리는 데 재화가 얼마나 드는지를 클라 표 원본 값으로 정리했습니다. 추정이 섞인 곳은 따로 표시했습니다.</p>
+
+  <div class="verdict">
+    <strong>결론</strong>
+    <ul>
+      <li>매트릭스에는 <b>루노를 쓰지 않습니다.</b> 투영에는 <b>빛을 되짚는 잔여 인자</b>가, 경험치에는 <b>빛의 프리즘</b>이 듭니다.</li>
+      <li>경험치는 <b>축복 투영(프리즘 1개 사용)</b>에서만 오릅니다. 1회에 +10입니다. 일반 투영은 경험치가 없습니다.</li>
+      <li>Lv10까지 프리즘 <b>1,190개</b>와 잔여 인자 <b>24,340개</b>가 듭니다. Lv16까지는 프리즘 <b>3,490개</b>와 잔여 인자 <b>92,900개</b>입니다.</li>
+      <li><span class="q4">노랑</span>은 Lv10부터 일반 투영에서도 나옵니다. <span class="q5">빨강</span>은 Lv11~15 축복 투영에서 0.2~2%, Lv16에서 5.5%입니다.</li>
+      <li>누적 보상의 「광휘의 프리즘 보물 상자」는 <b>시즌5 오픈 후에 개봉</b>할 수 있습니다. 이번 시즌 경험치에는 쓸 수 없습니다.</li>
+    </ul>
+  </div>
+
+  <h2>1. 등급과 색</h2>
+  <p>색과 이름은 클라 문자열의 글자색 코드 그대로입니다. 영흔 속성 표에는 2~5등급만 있어 <span class="q5">불멸</span>이 최고 등급입니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>등급</th><th>이름</th><th>색</th><th>예시(스크린샷 대조)</th></tr></thead>
+    <tbody>
+      <tr><td class="n">2</td><td class="q2">정교</td><td>연파랑 <code>#ADCAFF</code></td><td>숙련 +800</td></tr>
+      <tr><td class="n">3</td><td class="q3">탁월</td><td>보라 <code>#AB85F6</code></td><td>숙련 +1067(최대치), 비뢰신 기원 대미지 +5.23%</td></tr>
+      <tr><td class="n">4</td><td class="q4">서사</td><td>노랑 <code>#EED335</code></td><td>숙련 수치 +6.67%, 뇌절 기원 대미지 +5.4%</td></tr>
+      <tr><td class="n">5</td><td class="q5">불멸</td><td>빨강 <code>#EF8E60</code></td><td>(최고 등급)</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>2. 레벨별 재화 소모</h2>
+  <p>축복 투영 1회 = 그 레벨의 잔여 인자 + 빛의 프리즘 1개 = 경험치 +10. 그래서 「필요 프리즘 = 다음 레벨 경험치 ÷ 10」이고, 잔여 인자는 그 횟수에 투영 1회 비용을 곱한 값입니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>구간</th><th class="n">투영 1회<br>잔여 인자</th><th class="n">필요<br>경험치</th><th class="n">프리즘<br>(= 축복 투영 횟수)</th><th class="n">구간<br>잔여 인자</th><th class="n">누적<br>프리즘</th><th class="n">누적<br>잔여 인자</th></tr></thead>
+    <tbody>
+      <tr><td>Lv1→2</td><td class="n">10</td><td class="n">200</td><td class="n">20</td><td class="n">200</td><td class="n">20</td><td class="n">200</td></tr>
+      <tr><td>Lv2→3</td><td class="n">12</td><td class="n">500</td><td class="n">50</td><td class="n">600</td><td class="n">70</td><td class="n">800</td></tr>
+      <tr><td>Lv3→4</td><td class="n">14</td><td class="n">900</td><td class="n">90</td><td class="n">1,260</td><td class="n">160</td><td class="n">2,060</td></tr>
+      <tr><td>Lv4→5</td><td class="n">16</td><td class="n">1,100</td><td class="n">110</td><td class="n">1,760</td><td class="n">270</td><td class="n">3,820</td></tr>
+      <tr><td>Lv5→6</td><td class="n">18</td><td class="n">1,400</td><td class="n">140</td><td class="n">2,520</td><td class="n">410</td><td class="n">6,340</td></tr>
+      <tr><td>Lv6→7</td><td class="n">20</td><td class="n">1,800</td><td class="n">180</td><td class="n">3,600</td><td class="n">590</td><td class="n">9,940</td></tr>
+      <tr><td>Lv7→8</td><td class="n">22</td><td class="n">2,000</td><td class="n">200</td><td class="n">4,400</td><td class="n">790</td><td class="n">14,340</td></tr>
+      <tr><td>Lv8→9</td><td class="n">24</td><td class="n">2,000</td><td class="n">200</td><td class="n">4,800</td><td class="n">990</td><td class="n">19,140</td></tr>
+      <tr class="hl"><td>Lv9→10</td><td class="n">26</td><td class="n">2,000</td><td class="n">200</td><td class="n">5,200</td><td class="n">1,190</td><td class="n">24,340</td></tr>
+      <tr class="hl"><td>Lv10→11</td><td class="n">28</td><td class="n">2,200</td><td class="n">220</td><td class="n">6,160</td><td class="n">1,410</td><td class="n">30,500</td></tr>
+      <tr><td>Lv11→12</td><td class="n">30</td><td class="n">2,600</td><td class="n">260</td><td class="n">7,800</td><td class="n">1,670</td><td class="n">38,300</td></tr>
+      <tr><td>Lv12→13</td><td class="n">30</td><td class="n">3,200</td><td class="n">320</td><td class="n">9,600</td><td class="n">1,990</td><td class="n">47,900</td></tr>
+      <tr><td>Lv13→14</td><td class="n">30</td><td class="n">4,000</td><td class="n">400</td><td class="n">12,000</td><td class="n">2,390</td><td class="n">59,900</td></tr>
+      <tr><td>Lv14→15</td><td class="n">30</td><td class="n">5,000</td><td class="n">500</td><td class="n">15,000</td><td class="n">2,890</td><td class="n">74,900</td></tr>
+      <tr class="hl"><td>Lv15→16</td><td class="n">30</td><td class="n">6,000</td><td class="n">600</td><td class="n">18,000</td><td class="n">3,490</td><td class="n">92,900</td></tr>
+    </tbody>
+  </table></div>
+  <ul class="note">
+    <li>일반 투영(프리즘 없이)도 같은 잔여 인자를 내지만 경험치는 오르지 않습니다. 영흔을 더 뽑고 싶을 때만 쓰는 비용입니다.</li>
+    <li>Lv11 이상은 별도 개방 조건(<code>[9, 10430]</code>)이 있습니다. 클라 문구 「○일 ○시간 후 최고 레벨이 Lv.○으로 확장」처럼 날짜로 열리는 것으로 보이며, 날짜 값은 클라에 없습니다.</li>
+    <li>Lv10·Lv16에서 상위 레벨이 아직 안 열렸으면 프리즘을 쓸 수 없습니다.</li>
+  </ul>
+
+  <h2>3. 목표별 총 소모</h2>
+  <div class="tw"><table>
+    <thead><tr><th>목표</th><th class="n">누적 프리즘</th><th class="n">누적 잔여 인자</th><th>얻는 것</th></tr></thead>
+    <tbody>
+      <tr><td>누적 보상 14단계 (경험치 2,990, Lv5 중반)</td><td class="n">299</td><td class="n">4,342</td><td>정련의 광격자・<span class="q3">탁월</span> ×2</td></tr>
+      <tr><td>Lv10 도달 = 누적 보상 31단계</td><td class="n">1,190</td><td class="n">24,340</td><td>일반 투영에서 <span class="q4">노랑</span> 등장, 정련의 광격자・<span class="q4">에픽</span> ×1</td></tr>
+      <tr><td>Lv11 도달</td><td class="n">1,410</td><td class="n">30,500</td><td>축복 투영에서 <span class="q5">빨강</span> 0.2%</td></tr>
+      <tr class="hl"><td>누적 보상 46단계 (경험치 20,430 = Lv13 + 530)</td><td class="n">2,043</td><td class="n">49,490</td><td>정련의 광격자・<span class="q5">불멸</span> ×1 (불멸 1개 확정)</td></tr>
+      <tr class="hl"><td>Lv16 도달 = 누적 보상 60단계</td><td class="n">3,490</td><td class="n">92,900</td><td>정련의 광격자・<span class="q5">불멸</span> ×2, 일반 투영 <span class="q5">빨강</span> 5.5%</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">목표가 레벨 중간이면 그 레벨의 투영 비용으로 남은 경험치를 채운다고 계산했습니다. 예: 14단계 = Lv5 도달(누적 2,700, 잔여 인자 3,820) + 남은 290(29회 × 18 = 522).</p>
+
+  <h2>4. 재화 얻는 곳 (클라 상점·보상 표)</h2>
+  <div class="tw"><table>
+    <thead><tr><th>재화</th><th>얻는 곳</th><th>값</th></tr></thead>
+    <tbody>
+      <tr><td>빛을 되짚는 잔여 인자</td><td>빛을 되짚는 기원 상점</td><td>1개 = 빛을 되짚는 기원 시즌 포인트 200</td></tr>
+      <tr><td>빛을 되짚는 잔여 인자</td><td>인자 교환 상점 (Lv16 달성 후)</td><td>100개 = 빛의 프리즘 1개 (남는 프리즘 처분용)</td></tr>
+      <tr><td>빛의 프리즘</td><td>엘리트 상점</td><td>1개 = 빛을 되짚는 기원 공명 인장 4</td></tr>
+      <tr><td>빛의 프리즘</td><td>매트릭스 누적 보상 1~30단계</td><td>단계마다 10개, 합계 <b>300개</b></td></tr>
+      <tr><td>광휘의 프리즘 보물 상자</td><td>매트릭스 누적 보상 31~60단계</td><td>단계마다 1개. <b>시즌5 오픈 후 개봉</b>, 상자 1개 = 광휘의 프리즘 10개</td></tr>
+      <tr><td>정련의 광격자・<span class="q3">탁월</span></td><td>장미석 상점 / 누적 보상 14단계</td><td>장미석(귀속) 50 / 2개</td></tr>
+      <tr><td>정련의 광격자・<span class="q4">에픽</span></td><td>장미석 상점 / 누적 보상 31단계</td><td>장미석(귀속) 100 / 1개</td></tr>
+      <tr><td>정련의 광격자・<span class="q5">불멸</span></td><td>누적 보상 46단계·60단계만</td><td>1개·2개 (상점 판매 없음)</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">상점마다 구매 한도 값(잔여 인자 20, 프리즘 50)이 들어 있지만, 주간인지 시즌 전체인지 갱신 주기 해석은 확인하지 못했습니다.</p>
+
+  <h2>5. 레벨별 영흔 등급 확률</h2>
+  <h3 style="font-size:17px;margin:20px 0 6px">영흔 1개당 확률 (클라 원본, %)</h3>
+  <p>순서는 <span class="q3">보라</span> / <span class="q4">노랑</span> / <span class="q5">빨강</span>이고, 나머지는 전부 <span class="q2">정교</span>입니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>레벨</th><th>일반 투영</th><th>축복 투영</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td class="z">0 / 0 / 0</td><td>5 / 0 / 0</td></tr>
+      <tr><td class="n">2</td><td class="z">0 / 0 / 0</td><td>8 / 0 / 0</td></tr>
+      <tr><td class="n">3</td><td class="z">0 / 0 / 0</td><td>10 / 0 / 0</td></tr>
+      <tr><td class="n">4</td><td>5 / 0 / 0</td><td>10 / 2.5 / 0</td></tr>
+      <tr><td class="n">5</td><td>7 / 0 / 0</td><td>12 / 3.5 / 0</td></tr>
+      <tr><td class="n">6</td><td>9 / 0 / 0</td><td>15 / 4.5 / 0</td></tr>
+      <tr><td class="n">7</td><td>11 / 0 / 0</td><td>16 / 5.5 / 0</td></tr>
+      <tr><td class="n">8</td><td>13 / 0 / 0</td><td>18 / 6.5 / 0</td></tr>
+      <tr><td class="n">9</td><td>15 / 0 / 0</td><td>20 / 7.5 / 0</td></tr>
+      <tr><td class="n">10</td><td>22 / 8.5 / 0</td><td class="z">일반과 같음</td></tr>
+      <tr><td class="n">11</td><td>25 / 9.5 / 0</td><td>25 / 9.5 / 0.2</td></tr>
+      <tr><td class="n">12</td><td>26 / 11 / 0</td><td>26 / 11 / 0.5</td></tr>
+      <tr><td class="n">13</td><td>27 / 12 / 0</td><td>27 / 12 / 0.8</td></tr>
+      <tr><td class="n">14</td><td>28 / 13 / 0</td><td>28 / 13 / 1</td></tr>
+      <tr><td class="n">15</td><td>29 / 14 / 0</td><td>29 / 14 / 2</td></tr>
+      <tr><td class="n">16</td><td>30 / 15 / 5.5</td><td class="z">일반과 같음</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 style="font-size:17px;margin:20px 0 6px">투영 1회에 해당 색이 1개 이상 나올 확률 (%)</h3>
+  <p>영흔 개수는 클라 슬롯 개방 표 값입니다. 영흔마다 따로 굴린다고 보고 계산했습니다(클라에 다른 규칙은 없음).</p>
+  <div class="tw"><table>
+    <thead><tr><th>레벨</th><th class="n">영흔 개수</th><th>일반: 보라 / 노랑 / 빨강</th><th>축복: 보라 / 노랑 / 빨강</th></tr></thead>
+    <tbody>
+      <tr><td class="n">1</td><td class="n">3</td><td class="z">0 / 0 / 0</td><td>14.3 / 0 / 0</td></tr>
+      <tr><td class="n">2</td><td class="n">3</td><td class="z">0 / 0 / 0</td><td>22.1 / 0 / 0</td></tr>
+      <tr><td class="n">3</td><td class="n">4</td><td class="z">0 / 0 / 0</td><td>34.4 / 0 / 0</td></tr>
+      <tr><td class="n">4</td><td class="n">4</td><td>18.5 / 0 / 0</td><td>34.4 / 9.6 / 0</td></tr>
+      <tr><td class="n">5</td><td class="n">4</td><td>25.2 / 0 / 0</td><td>40.0 / 13.3 / 0</td></tr>
+      <tr><td class="n">6</td><td class="n">5</td><td>37.6 / 0 / 0</td><td>55.6 / 20.6 / 0</td></tr>
+      <tr><td class="n">7</td><td class="n">5</td><td>44.2 / 0 / 0</td><td>58.2 / 24.6 / 0</td></tr>
+      <tr><td class="n">8</td><td class="n">5</td><td>50.2 / 0 / 0</td><td>62.9 / 28.5 / 0</td></tr>
+      <tr><td class="n">9</td><td class="n">5</td><td>55.6 / 0 / 0</td><td>67.2 / 32.3 / 0</td></tr>
+      <tr><td class="n">10</td><td class="n">6</td><td>77.5 / 41.3 / 0</td><td class="z">일반과 같음</td></tr>
+      <tr><td class="n">11</td><td class="n">6</td><td>82.2 / 45.1 / 0</td><td>82.2 / 45.1 / 1.2</td></tr>
+      <tr><td class="n">12</td><td class="n">6</td><td>83.6 / 50.3 / 0</td><td>83.6 / 50.3 / 3.0</td></tr>
+      <tr><td class="n">13</td><td class="n">7</td><td>89.0 / 59.1 / 0</td><td>89.0 / 59.1 / 5.5</td></tr>
+      <tr><td class="n">14</td><td class="n">7</td><td>90.0 / 62.3 / 0</td><td>90.0 / 62.3 / 6.8</td></tr>
+      <tr><td class="n">15</td><td class="n">7</td><td>90.9 / 65.2 / 0</td><td>90.9 / 65.2 / 13.2</td></tr>
+      <tr><td class="n">16</td><td class="n">8</td><td>94.2 / 72.8 / 36.4</td><td class="z">일반과 같음</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">「정련의 광격자」를 쓰면 위 확률과 상관없이 해당 등급 이상이 1개 확정으로 나옵니다.</p>
+
+  <h2>6. 근거</h2>
+  <div class="tw"><table>
+    <thead><tr><th>내용</th><th>클라 표</th></tr></thead>
+    <tbody>
+      <tr><td>레벨별 경험치·투영 비용·일반/축복 가중치·Lv11 개방 조건</td><td>SeasonTalentReforgeLevelTable <code>2538422727</code> (UpgradeExp, DefaultConsume, NormalWeight, PrimeWeight, UnlockCondition)</td></tr>
+      <tr><td>영흔 개수 (슬롯 4~8번 개방 레벨 3·6·10·13·16)</td><td>SeasonTalentReforgeAffixSlotTable <code>2876414143</code></td></tr>
+      <tr><td>영흔 등급(색 대조)</td><td>SeasonTalentFactorAttrLibTable <code>2500308054</code> (AffixQuality 2~5)</td></tr>
+      <tr><td>빛의 프리즘 경험치 +10</td><td>SeasonTalentReforgeItemTable <code>2063146558</code> (ExpAdd)</td></tr>
+      <tr><td>누적 보상 단계·내용</td><td>SeasonTalentTotalExpAwardTable <code>2863275141</code> → AwardPackageTable <code>3107949667</code></td></tr>
+      <tr><td>광휘의 프리즘 보물 상자 = 시즌5 개봉</td><td>ItemTable <code>3425461443</code> 행 1040601 설명 문자열 324728698</td></tr>
+      <tr><td>상점 가격</td><td>MallItemTable <code>2203279657</code> (Cost)</td></tr>
+      <tr><td>등급 이름·색, 「축복 투영에서만 경험치」 안내</td><td>한국어 문자열 <code>1850826906</code>: 2021540683~2021540687, 2078000085, 400625497</td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">확인 못 한 것: Lv11 이상 개방 날짜, 상점 구매 한도의 갱신 주기, 축복 투영 1회에 프리즘을 여러 개 쓸 수 있는지(써도 총 프리즘 수는 같음).</p>
+
+  <footer>클라 1.0.46215(한섭 시즌4) 표를 직접 읽어 만든 페이지입니다. 서버 동작이 클라 표와 다르면 결과가 달라질 수 있습니다.</footer>
+</div>
+</body>
+</html>
