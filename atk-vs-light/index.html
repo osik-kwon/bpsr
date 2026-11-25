@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>매활 물공 vs 빛속</title>
+<meta name="description" content="매활 영흔 속성 칸에서 물리 공격 %와 빛 원소 공격 중 무엇이 나은지, 한섭 S4 클라 표로 증명한 판정법">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+:root {
+  --bg: #ECEEF2; --surface: #FFFFFF; --ink: #1C2130; --muted: #586074; --line: #CBD1DC;
+  --accent: #B8306F; --chip: #E1E5ED;
+  --q2: #4F7FD6; --q3: #8A5CE6; --q4: #B88A00; --q5: #D9603A;
+  --f-display: "Do Hyeon", "IBM Plex Sans KR", "Apple SD Gothic Neo", sans-serif;
+  --f-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #131722; --surface: #1B2030; --ink: #E5E8F0; --muted: #9AA2B6; --line: #2D3446;
+    --accent: #EC5C9F; --chip: #252B3D; --q2: #ADCAFF; --q3: #AB85F6; --q4: #EED335; --q5: #EF8E60; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #131722; --surface: #1B2030; --ink: #E5E8F0; --muted: #9AA2B6; --line: #2D3446;
+  --accent: #EC5C9F; --chip: #252B3D; --q2: #ADCAFF; --q3: #AB85F6; --q4: #EED335; --q5: #EF8E60; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 15.5px; line-height: 1.7; word-break: keep-all; overflow-wrap: anywhere; }
+.wrap { max-width: 900px; margin: 0 auto; padding: 36px 16px 72px; }
+.home { font-family: var(--f-mono); font-size: 12px; color: var(--muted); text-decoration: none; }
+.eyebrow { font-family: var(--f-mono); font-size: 12px; letter-spacing: .08em; color: var(--muted); text-transform: uppercase; margin-top: 14px; }
+h1 { font-family: var(--f-display); font-weight: 400; font-size: clamp(32px, 6vw, 46px); line-height: 1.15; margin: 6px 0 12px; }
+h2 { font-family: var(--f-display); font-weight: 400; font-size: 26px; margin: 44px 0 10px; padding-top: 12px; border-top: 3px solid var(--ink); }
+p { margin: 8px 0; }
+.lede { color: var(--muted); }
+.verdict { background: var(--surface); border: 1px solid var(--line); border-left: 5px solid var(--accent); border-radius: 8px; padding: 16px 18px; margin: 18px 0; }
+.verdict strong { font-size: 17px; }
+.tw { overflow-x: auto; margin: 12px 0; }
+table { border-collapse: collapse; font-size: 14px; background: var(--surface); min-width: 100%; }
+th, td { border: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { background: var(--chip); }
+td.n, th.n { font-family: var(--f-mono); font-size: 13px; white-space: nowrap; text-align: right; }
+tr.hl td { background: color-mix(in srgb, var(--accent) 10%, var(--surface)); }
+.q2 { color: var(--q2); font-weight: 700; } .q3 { color: var(--q3); font-weight: 700; }
+.q4 { color: var(--q4); font-weight: 700; } .q5 { color: var(--q5); font-weight: 700; }
+.z { color: var(--muted); opacity: .55; }
+code { font-family: var(--f-mono); font-size: 13px; background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+ul { padding-left: 20px; margin: 8px 0; }
+li { margin: 4px 0; }
+.note { color: var(--muted); font-size: 13.5px; }
+.proof { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-family: var(--f-mono); font-size: 13.5px; line-height: 1.8; white-space: pre-wrap; word-break: keep-all; }
+.big { font-size: 18px; }
+.tag { display: inline-block; font-family: var(--f-mono); font-size: 11.5px; padding: 0 6px; border-radius: 4px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+.tag.ok { background: color-mix(in srgb, #2E9E5B 22%, var(--surface)); color: var(--ink); }
+.tag.ext { background: color-mix(in srgb, var(--q4) 22%, var(--surface)); color: var(--ink); }
+.tag.no { background: color-mix(in srgb, var(--q5) 22%, var(--surface)); color: var(--ink); }
+footer { margin-top: 48px; font-size: 12.5px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="home" href="../">← BPSR 노트</a>
+  <div class="eyebrow">한섭 S4 클라 1.0.46215 데이터 · 매활(맹금 조련사)</div>
+  <h1>영흔 속성: 물공이냐 빛속이냐</h1>
+  <p class="lede">「매활은 물공 아니면 빛속」이 맞는지, 둘 중 무엇을 골라야 하는지를 클라 표 원본 값으로 증명했습니다. 특정 캐릭터 기준이 아니라 누구나 자기 상태창으로 판정할 수 있게 썼습니다.</p>
+
+  <div class="verdict">
+    <strong>결론</strong>
+    <ul>
+      <li><b>맞습니다.</b> 영흔 속성 칸의 공격 옵션 다섯 개 중 위 두 개가 빛속(빛 원소 공격)과 물공(물리 공격 %)입니다.</li>
+      <li class="big"><b>판정법:</b> 물공 1.6% 영흔 한 줄을 끼웠다 뺄 때 상태창 <b>물리 공격이 몇 오르는지</b> 보세요.<br>
+        <b>96 이하 → 빛속.</b> 104 이상 → 물공(적 방어 2,786 기준). 137 이상 → 적 방어가 높아도 물공.</li>
+      <li>더 간단히: 상태창 <b>물리 공격이 6,000 미만이면 계산할 것 없이 빛속</b>입니다.</li>
+      <li><b>먼바다</b>여도 같은 판정법을 씁니다. 먼바다 320으로 바꿔서 오르는 공격력은 수백(민첩 6,600 기준 최대 약 330)이라, 이것만으로 결론이 바뀌지 않습니다. 먼바다의 「공격력 8%」 옵션은 상태창 숫자만 키우고 판정에는 영향이 없습니다.</li>
+      <li>정제(정제 물리 공격 %)는 상태창 <b>정제 물리 공격이 1,200 미만이면 빛속보다 아래</b>입니다.</li>
+    </ul>
+    <p class="note">전제 하나: 위 판정은 <b>빛 속성 피해</b> 기준입니다. 매활 피해 중 속성이 지정되지 않은 일부(팔콘·별을 꿰뚫는 일격 등)에 빛속이 붙는지는 아직 확인 못 했습니다(6절).</p>
+  </div>
+
+  <h2>1. 다섯 옵션의 실제 값</h2>
+  <p>영흔(인자) 속성 옵션 표 <code>SeasonTalentFactorAttrLibTable 2500308054</code>의 값입니다. 「붙는 칸」은 같은 표의 능력치 ID를 능력치 표에서 풀어 적었습니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>옵션</th><th>붙는 칸</th><th class="n"><span class="q3">보라</span> 하·중·상</th><th class="n"><span class="q4">노랑</span></th></tr></thead>
+    <tbody>
+      <tr class="hl"><td>빛 원소 공격 (빛속)</td><td>빛 원소 공격 <b>고정값 +</b> <code>11572</code></td><td class="n">72 · 84 · 96</td><td class="n">120</td></tr>
+      <tr class="hl"><td>물리 공격 (물공)</td><td>물리 공격 <b>% 곱</b> <code>11334</code></td><td class="n">1.2 · 1.4 · 1.6%</td><td class="n">2.0%</td></tr>
+      <tr><td>정제 물리 공격</td><td>정제 물리 공격 <b>% 곱</b> <code>11414</code></td><td class="n">6 · 7 · 8%</td><td class="n">10%</td></tr>
+      <tr><td>기원 대미지(전체)</td><td>기원 대미지 <code>12692</code></td><td class="n">1.2 · 1.4 · 1.6%</td><td class="n">2.0%</td></tr>
+      <tr><td>기원 방어 무시</td><td>기원 방어 무시 <code>11472</code></td><td class="n">40 · 47 · 53</td><td class="n">67</td></tr>
+    </tbody>
+  </table></div>
+  <p>모든 등급에서 <b>빛속 ÷ 물공% = 6,000</b>, <b>빛속 ÷ 정제% = 1,200</b>으로 고정입니다(72/1.2% = 84/1.4% = 96/1.6% = 120/2% = 6,000). 그래서 아래 판정은 등급과 상관없이 같습니다.</p>
+
+  <h2>2. 무엇이 방어에 깎이나</h2>
+  <p>능력치 표 <code>FightAttrTable 2490336417</code>의 설명문입니다. 물리 공격 문구는 게임 안 「능력치 상세 정보」에서도 같은 문장이 나옵니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>능력치</th><th>설명문 요지</th></tr></thead>
+    <tbody>
+      <tr><td>물리 공격 <code>11330</code></td><td>스킬 피해의 기준값, <b>목표 물리 방어의 영향을 받는다</b></td></tr>
+      <tr><td>빛 원소 공격 <code>11570</code></td><td>빛 피해에 더해지는 추가 공격력, <b>방어·저항의 영향을 받지 않는다</b></td></tr>
+      <tr><td>정제 물리 공격 <code>11410</code></td><td>기준값, <b>방어·저항의 영향을 받지 않는다</b></td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>3. 증명</h2>
+  <p>피해의 공격력 부분은 아래와 같습니다. 클라 설명문(2절)의 「추가 공격력」 표현과 일본 공략 사이트 <a href="https://blueprotocol-fan.com/bpsr-damage-formula/">blueprotocol-fan 「ダメージ計算式」</a>의 공식이 일치합니다.</p>
+  <div class="proof">공격력 항 = 물리 공격 × (1 − 방어 감소율) + 정제 물리 공격 + 빛 원소 공격
+물리 공격 = 기본 공격력 × (1 + 공격력 % 합)          ← 물공 영흔은 여기 % 에 더해짐</div>
+  <p><b>물공 vs 빛속</b></p>
+  <div class="proof">물공 1.6% 한 줄 → 물리 공격 +ΔA (ΔA = 기본 공격력 × 1.6%) → 공격력 항 +ΔA × (1 − 방어 감소율)
+빛속 96 한 줄  → 공격력 항 +96 (방어 무시)
+
+ΔA ≤ 96 이면: ΔA × (1 − 방어 감소율) ≤ 96  → 적 방어가 얼마든 빛속 ≥ 물공   ∎
+ΔA &gt; 96 이면: ΔA × (1 − 방어 감소율) &gt; 96 일 때만 물공</div>
+  <ul>
+    <li>ΔA는 상태창에서 바로 보입니다(물공 줄 하나 끼웠다 빼기). 공격력 % 합이나 적 방어값을 몰라도 판정됩니다.</li>
+    <li>기본 공격력은 상태창 물리 공격보다 클 수 없습니다(%는 0 이상). 그래서 <b>상태창 물리 공격 &lt; 6,000 → ΔA &lt; 96 → 빛속</b>.</li>
+    <li>ΔA가 96보다 크면 방어 감소율이 필요합니다. 적 방어 2,786이면 감소율 7.4% → ΔA ≥ 104, 적 방어 15,000이면 감소율 30% → ΔA ≥ 137에서 물공이 앞섭니다.</li>
+  </ul>
+  <p><b>정제 vs 빛속</b></p>
+  <div class="proof">정제 8% 한 줄 → 공격력 항 + 0.08 × 정제 물리 공격 (방어 무시)
+빛속 96 한 줄 → 공격력 항 + 96 (방어 무시)
+정제 물리 공격 &lt; 1,200 이면 빛속 &gt; 정제   ∎</div>
+  <p><b>기원 대미지 vs 빛속</b> — 기원 대미지는 따로 더해지는 묶음이라 한 줄 효과가 최대 +1.6%입니다(이미 다른 기원 대미지가 있으면 더 작아짐). 빛속 한 줄은 96 ÷ 공격력 항이고, 공격력 항은 「물리 공격 + 정제 + 빛 원소 공격」을 넘지 않습니다. 그래서 <b>세 값의 합이 6,000 이하면 빛속 ≥ 기원 대미지</b>입니다.</p>
+  <p><b>기원 방어 무시</b> — 보라 상옵 53은 S4 몹 상대로 약 +0.75%입니다(기원 방어 상수 5,000은 클라 값, 적 기원 방어 2,142는 blueprotocol-fan 실측). 허수아비는 기원 방어가 0이라 효과가 없습니다.</p>
+
+  <h2>4. 다른 가이드의 「8,572」와 왜 다른가</h2>
+  <p>글로벌 가이드 <a href="https://docs.google.com/document/d/1yBmvZRYrb1-oUlpJ06maoKdvcRWe_OwzBqqElHvBXi0/">Marksmen's Quran</a>(Elnath, <a href="../marksman/">한국어판</a>)은 「고정 공격력 약 8,572 이상이면 공격력 각인이 빛 공격보다 낫다」고 계산했습니다. 이 값은 방어 상수 <b>6,500</b>과 적 방어 <b>2,786</b>(감소율 30%)을 넣은 것이고, 작성자도 「이 값들은 검증하지 않았다」고 적었습니다.</p>
+  <p>클라의 시즌별 상수 표 <code>FightAttrTranTable 1281108726</code>을 보면 6,500은 <b>시즌1</b> 값입니다. S4는 35,000입니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>시즌</th><th class="n">방어 상수</th><th class="n">치명·속공·행운·숙련</th><th class="n">만능</th><th class="n">원소 강도</th><th class="n">기원 방어</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td class="n">6,500</td><td class="n">4,457</td><td class="n">2,500</td><td class="n">4,457</td><td class="n">5,000</td></tr>
+      <tr><td>2</td><td class="n">9,980</td><td class="n">19,972</td><td class="n">11,200</td><td class="n">6,487</td><td class="n">5,000</td></tr>
+      <tr><td>3</td><td class="n">22,000</td><td class="n">50,000</td><td class="n">28,000</td><td class="n">11,000</td><td class="n">5,000</td></tr>
+      <tr class="hl"><td>4</td><td class="n">35,000</td><td class="n">200,000</td><td class="n">112,000</td><td class="n">18,000</td><td class="n">5,000</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>감소율 = 방어 ÷ (방어 + 상수). 같은 적 방어 2,786이라도 S4 상수면 감소율 7.4%입니다.</li>
+    <li>S4 행이 실제로 쓰이는지는 게임 안에서 확인했습니다: 모든 원소 저항 240 → 상태창 감면 1.31% = 240 ÷ (240 + 18,000).</li>
+    <li>이 표는 글섭 클라를 푼 <a href="https://bpsr-calculator.pages.dev/">bpsr-calculator</a>의 데이터, blueprotocol-fan의 시즌별 표와 값이 모두 같습니다.</li>
+    <li>8,572는 「기본 공격력 × 0.7 = 6,000」에서 나온 숫자입니다. 이 페이지의 판정법(ΔA와 96 비교)은 상수·방어값을 몰라도 쓸 수 있습니다.</li>
+  </ul>
+
+  <h2>5. 먼바다는?</h2>
+  <p>먼바다 S4 단계 무기와 일반 320 무기(빛깃 사냥활)의 기본 옵션입니다. 장비 옵션 표 <code>EquipAttrSchoolLibTable</code>·<code>EquipAttrLibTable</code> 값이고, 한섭 클라에도 같은 값이 있습니다.</p>
+  <div class="tw"><table>
+    <thead><tr><th>항목</th><th class="n">먼바다 320 (Eternal Radiance: Gaze)</th><th class="n">빛깃 사냥활 320</th></tr></thead>
+    <tbody>
+      <tr><td>물리 공격</td><td class="n">337</td><td class="n">296~323</td></tr>
+      <tr><td>민첩</td><td class="n">600</td><td class="n">507~552</td></tr>
+      <tr><td>기원 강도</td><td class="n">180</td><td class="n">45~120</td></tr>
+      <tr><td>품질 옵션(하나)</td><td class="n">민첩 6% · 공격력 8% · 빛 보너스 8% · 치명타 대미지 15% 등</td><td class="n">—</td></tr>
+    </tbody>
+  </table></div>
+  <ul>
+    <li>민첩은 0.58배로 물리 공격이 됩니다(blueprotocol-fan, 디바인 아처 환산률). 먼바다로 바꿔 오르는 기본 공격력은 기본 옵션으로 약 40~95, 품질 옵션 민첩 6%를 고르면 민첩 6,600 기준 약 230 더해 <b>최대 약 330</b>입니다.</li>
+    <li>품질 옵션 「공격력 8%」는 공격력 % 합에 더해집니다. 상태창 물리 공격은 8% 커지지만 ΔA(물공 한 줄이 올리는 양)는 그대로라 판정은 바뀌지 않습니다.</li>
+    <li>그러니 먼바다 유저도 <b>판정법(ΔA ≤ 96 → 빛속)</b>을 그대로 쓰면 됩니다.</li>
+  </ul>
+
+  <h2>6. 아직 확인 못 한 것: 속성이 없는 피해</h2>
+  <p>피해 계수 표 <code>DamageAttrTable 1708172942</code>의 속성 열(7 = 빛, 0 = 지정 안 됨)을 보면 매활 피해 행은 이렇게 나뉩니다.</p>
+  <ul>
+    <li><b>빛(7)</b>: 평타 화살, 더블·스톰·래피드 화살, 라이트 봄버 화살, 익스플로전 샷 2단, 화살비, 궁극 화살, 차지 샷.</li>
+    <li><b>지정 안 됨(0)</b>: 별을 꿰뚫는 일격, 궁극 폭발, 쿼드러플 애로우, 중력 구체, 환영 팔콘, 버프에서 나가는 피해 일부.</li>
+  </ul>
+  <p>blueprotocol-fan은 「속성이 없는 피해에는 전 원소 공격만 붙는다」고 적었습니다. 이 말이 맞다면 빛속은 0번 피해에는 안 붙고, 판정 경계 96이 그만큼 낮아집니다(빛 피해 비중이 80%면 96 → 77). 확인 방법: 허수아비에서 빛속 줄을 끼웠다 빼며 환영 팔콘이나 별을 꿰뚫는 일격의 <b>비치명</b> 피해 숫자가 바뀌는지 봅니다.</p>
+
+  <h2>7. 근거 목록</h2>
+  <div class="tw"><table>
+    <thead><tr><th>주장</th><th>근거</th><th>등급</th></tr></thead>
+    <tbody>
+      <tr><td>옵션 값, 비율 6,000·1,200</td><td>한섭 클라 <code>2500308054</code> 그룹 13·15·16·19·32 = 글섭 데이터(bpsr-calculator) 같은 행</td><td><span class="tag ok">클라 확인</span></td></tr>
+      <tr><td>물공 = % 곱, 빛속 = 고정값</td><td>같은 표의 능력치 ID 11334(AttrAttack 퍼센트 칸)·11572(AttrLightAtk 가산 칸)</td><td><span class="tag ok">클라 확인</span></td></tr>
+      <tr><td>물리 공격만 방어에 깎임</td><td>능력치 설명문 11330·11410·11570 + 게임 안 문구</td><td><span class="tag ok">클라·게임 확인</span></td></tr>
+      <tr><td>S4 방어 상수 35,000</td><td>한섭 클라 <code>1281108726</code> 4행 = 글섭 데이터 = blueprotocol-fan, 원소 상수로 게임 안 검산</td><td><span class="tag ok">클라·게임 확인</span></td></tr>
+      <tr><td>공격력 항의 덧셈 구조</td><td>서버 계산이라 클라에 없음. 설명문 표현과 blueprotocol-fan 공식이 일치</td><td><span class="tag ext">외부 자료</span></td></tr>
+      <tr><td>먼바다 320 옵션</td><td>EquipAttrSchoolLibTable 1040150·6040150, 한섭 클라에 같은 값</td><td><span class="tag ok">클라 확인</span></td></tr>
+      <tr><td>민첩 → 공격 0.58배</td><td>blueprotocol-fan 직업별 환산률</td><td><span class="tag ext">외부 자료</span></td></tr>
+      <tr><td>S4 몹 기원 방어 2,142</td><td>blueprotocol-fan 실측</td><td><span class="tag ext">외부 자료</span></td></tr>
+      <tr><td>속성 없는 피해에 빛속이 안 붙음</td><td>blueprotocol-fan 서술만 있음</td><td><span class="tag no">미확인</span></td></tr>
+      <tr><td>S4 몹 물리 방어값</td><td>서버 값, 클라에 없음(판정법은 이 값 없이 성립)</td><td><span class="tag no">미확인</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <footer>한섭 시즌4 클라 1.0.46215 표를 직접 읽고, 글섭 클라를 푼 bpsr-calculator 데이터와 행 단위로 대조해 만든 페이지입니다(2026-11-25). 서버 계산이 클라 표와 다르면 결과가 달라질 수 있습니다.</footer>
+</div>
+</body>
+</html>
