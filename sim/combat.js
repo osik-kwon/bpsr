@@ -54,7 +54,7 @@ export class Combat {
   }
   gain(n) { if (this.cls.light && !this.recast) this.light = Math.min(this.cls.light.max, this.light + n); }
   hit(sim, id, h, at, mul = 1) {
-    const p = sim.player, b = sim.boss, ok = Math.hypot(b.x - at.x, b.z - at.z) <= (at.r ?? this.cls.range);
+    const p = sim.player, b = sim.aimAt ?? sim.boss, ok = Math.hypot(b.x - at.x, b.z - at.z) <= (at.r ?? this.cls.range);   // aimAt: 조준한 대상(거룡의 발톱 코어)
     if (ok) { const v = h.dmg * mul * (this.cls.dmgScale ?? 1) * this.dmgMul(); if (this.cls.ice && this.rand() < this.cls.ice.proc) this.addMystic(1); this.dmg += v; this.by[id] = (this.by[id] ?? 0) + v; if (h.light) this.gain(h.light); } else this.whiff++;
     return ok;
   }
@@ -88,7 +88,7 @@ export class Combat {
       const t0 = a.t; a.t += dt * (a.id === 'dodge' ? 1 : haste); this.busy += dt;
       for (const h of a.s.hits ?? []) if (h.t > t0 && h.t <= a.t) { const ok = this.hit(sim, a.id, h, p, a.mul); this.fxq.push({ kind: 'shot', id: a.id, t: sim.t, x: p.x, z: p.z, ok, big: h.big, hitFx: a.s.hitFx }); }
       const z = a.s.zone;
-      if (z && z.t > t0 && z.t <= a.t) { const Z = { ...z, id: a.id, x: sim.boss.x, z: sim.boss.z, until: sim.t + z.dur, next: sim.t + z.tick, mul: a.mul, got: 0 }; this.zones.push(Z); this.fxq.push({ kind: 'zone', id: a.id, t: sim.t, x: Z.x, z: Z.z, zone: Z }); }
+      if (z && z.t > t0 && z.t <= a.t) { const Z = { ...z, id: a.id, x: (sim.aimAt ?? sim.boss).x, z: (sim.aimAt ?? sim.boss).z, until: sim.t + z.dur, next: sim.t + z.tick, mul: a.mul, got: 0 }; this.zones.push(Z); this.fxq.push({ kind: 'zone', id: a.id, t: sim.t, x: Z.x, z: Z.z, zone: Z }); }
       const m = a.s.move;
       if (m && a.dir) { const u = (Math.min(a.t, m.t1) - Math.max(t0, m.t0)) / (m.t1 - m.t0); if (u > 0) { out.dx = a.dir.x * m.dist * u; out.dz = a.dir.z * m.dist * u; } }
       const iv = a.s.iframe; if (iv && a.t >= iv[0] && a.t < iv[1]) p.iframe = Math.max(p.iframe, iv[1] - a.t);

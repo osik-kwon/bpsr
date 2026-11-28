@@ -64,6 +64,10 @@ export class Sim {
     this.tri = d.mirrorTri === 'A' || d.mirrorTri === 'B' ? d.mirrorTri : this.rng() < 0.5 ? 'A' : 'B';
     this.props = []; this.propN = 0; this.lances = []; this.aims = []; this.spears = []; this.botHold = {}; this.botDrag = {}; this.helperMirror = {}; this.feet = []; this.hints = []; this.lure = null; this.phase = null; this.say = null; this.sky = null;
     this.pending = d.events.map(e => ({ ...e })).sort((a, b) => a.t - b.t);
+    // 거룡의 발톱: 무대 전환·붕괴가 바꾼 반경·길이를 되돌리고 기믹 상태를 비운다
+    if (d.dragon) { d.arena.radius0 ??= d.arena.radius; d.arena.radius = d.arena.radius0; d.duration0 ??= d.duration; d.duration = d.duration0; }
+    this.dc = d.dragon ? { rageAdd: 0, cores: [], coreN: 0, sig: [], clash: {}, awaken: null, storm: null, fire: null, tor: [], swoops: [], float: null, cast: null, collapse: null, orbs: [], fly: null, lastDmg: 0, fxq: [] } : null;
+    this.aimAt = null; this.banner = null; this.stage = null; this.botY = []; this.formAnchor = null; this.formFace = null; this.formD = null; this.bossPose = null; this.shiftAt = Infinity; this.shiftBy = 0;
     this.combat?.reset();
   }
   // data.stack이 있으면 실패마다 디버프 스택이 쌓인다(ttl초 뒤 소멸, cleanse로 시작하는 기믹을 성공하면 정화, form 이상이면 패링 형상 추가, max면 즉사 처리)
@@ -101,6 +105,7 @@ export class Sim {
     if (e.move) this.bq.push({ ...e.move, at: e.t + (e.move.at ?? 0) });
     if (e.back) this.bq.push({ ...e.back, at: e.t + e.back.at });
     if (e.hold) this.bossHoldUntil = e.t + e.hold;
+    if (e.banner) this.banner = { color: 'pink', ...e.banner, until: e.t + (e.banner.dur ?? 4) };   // 화면 가운데 인게임 문구
     if (e.rel) e = this.relEvent(e);   // 내 음표(원소)에 따라 달라지는 이벤트
     this.curType = e.fx ?? e.type; this.curNoDodge = !!e.noDodge;
     if (e.bossTo) { this.boss = { x: e.bossTo[0], z: e.bossTo[1] }; this.bmove = null; }
@@ -419,6 +424,7 @@ export class Sim {
     else if (e.type === 'phase') this.phase = { name: e.label ?? e.name, until: e.t + e.dur };
     else if (e.type === 'say') this.say = { text: e.text, until: e.t + (e.dur ?? 4) };
     else if (e.type === 'dim') this.darkUntil = e.t + e.dur;
+    else if (this.dc) this.spawnDragon(e);
   }
   triPts(at, r = 25) { if (Array.isArray(at)) return at.map(([x, z]) => ({ x, z })); const k = at === 'mirror' ? this.tri : at === 'other' ? (this.tri === 'A' ? 'B' : 'A') : at; return TRI[k].map(a => polar(deg(a), r)); }
   addProp(o) { const p = { id: ++this.propN, t0: this.t, until: 1e9, face: Math.atan2(-o.z, -o.x), ...o }; this.props.push(p); return p; }
@@ -559,6 +565,7 @@ export class Sim {
 
   resolve(s) {
     const p = this.player, safe = p.iframe > 0 && !s.noDodge;
+    if (s.kind?.startsWith('dc')) return this.resolveDragon(s, safe);
     if (s.kind === 'mirror') {
       const nb = s.all.length - s.spots.length, hit = s.spots.length > 0 && inside(s, p) && !safe;
       if (!s.spots.length) this.result(s.name, true, `거울 ${s.all.length}장 모두 얼음이 막음`);
@@ -602,7 +609,7 @@ export class Sim {
   clamp(p) {
     const d = this.data;
     if (this.grid) { const g = this.grid, X = g.cols * g.tileW / 2 + 1.5, Z = g.rows * g.tileH / 2 + 1.5; p.x = Math.max(-X, Math.min(X, p.x)); p.z = Math.max(-Z, Math.min(Z, p.z)); }
-    else { const r = Math.hypot(p.x, p.z), R = d.arena.radius - 0.5; if (r > R) { p.x *= R / r; p.z *= R / r; } }
+    else if (!d.dragon?.fall) { const r = Math.hypot(p.x, p.z), R = d.arena.radius - 0.5; if (r > R) { p.x *= R / r; p.z *= R / r; } }   // fall: 막지 않고 밖으로 나가면 추락(stepDragon)
   }
   // input: {mx, mz} 정규화된 이동 방향, dash 불리언. 직업(combat)이 있으면 atk(누르고 있음)·skill(이번에 누른 스킬 ID)도 받는다
   step(dt, input) {
@@ -629,7 +636,7 @@ export class Sim {
       p.x += input.mx / l * step; p.z += input.mz / l * step; this.clamp(p);
     }
     }
-    while (this.pending.length && this.pending[0].t <= this.t) this.spawn(this.pending.shift());
+    while (this.pending.length && this.pending[0].t <= this.t && !(this.dc?.float && !this.stage && this.pending[0].t >= this.dc.float.landAt)) this.spawn(this.pending.shift());   // 부유 착지 전에는 하늘섬 기믹을 꺼내지 않는다
     this.moveBoss(dt); this.moveBots(dt); this.stepMirror();
     // 넉백 구슬
     for (const o of this.orbs.filter(o => o.hitAt <= this.t)) {
@@ -750,7 +757,7 @@ export class Sim {
     }
     this.hazards = this.hazards.filter(h => !(h.until <= this.t));
     for (const h of this.hazards) { const i = dist(h, p) <= h.r && !(h.from > this.t);   // from 전에는 무해, 끌려가는 중에는 판정 없음
-      if (i && !h.in && !p.drag) { if (h.engulf) { this.result(h.label, false, '회오리 안에 남음 — 2초 공중에 떠 이동·스킬 잠김(터진 뒤 1초 안에 빠져나와야 함)'); p.drag = { from: { x: p.x, z: p.z }, to: { x: p.x, z: p.z }, t0: this.t, dur: 2 }; this.freezeUntil = Math.max(this.freezeUntil, this.t + 2); this.freezeText = '회오리에 휘말림'; } else this.result(h.label ?? '독 장판', false, '밟으면 안 되는 자리를 밟음'); }
+      if (i && !h.in && !p.drag && !h.botOnly) { if (h.engulf) { this.result(h.label, false, '회오리 안에 남음 — 2초 공중에 떠 이동·스킬 잠김(터진 뒤 1초 안에 빠져나와야 함)'); p.drag = { from: { x: p.x, z: p.z }, to: { x: p.x, z: p.z }, t0: this.t, dur: 2 }; this.freezeUntil = Math.max(this.freezeUntil, this.t + 2); this.freezeText = '회오리에 휘말림'; } else this.result(h.label ?? '독 장판', false, '밟으면 안 되는 자리를 밟음'); }
       h.in = i; }
     // 번호 순 강타
     const sk = this.strikes;
@@ -878,6 +885,7 @@ export class Sim {
         if (j != null) { const c = this.tileRect(j); p.x = c.x; p.z = c.z; } p.iframe = 1;
       }
     }
+    if (this.dc && !this.done) this.stepDragon(dt, input);
     if (d.duration && this.t >= d.duration) this.done = true;
     // 방 에너지와 광막
     this.energy = Math.min(d.roomEnergyMax, this.t - this.roomStart);
@@ -917,12 +925,13 @@ export class Sim {
   botRoles() { const r = this.data.partyRoles; return (Array.isArray(r) ? r : r?.[this.role]) ?? []; }
   // 역할별 대형: 탱커는 보스 앞, 근딜은 보스 뒤, 원딜·힐러는 뒤쪽 양옆 멀찍이
   formation(i, role) {
-    const b = this.boss, f = this.bossFace, R = this.data.boss.reach ?? 5, sg = i % 2 ? 1 : -1, at = (a, d) => ({ x: b.x + Math.cos(a) * d, z: b.z + Math.sin(a) * d });
+    // formAnchor·formFace: 보스가 날아다니는 동안 대형을 붙여 둘 자리, formD: 대형 거리(하늘섬처럼 좁은 바닥)
+    const b = this.formAnchor ?? this.boss, f = this.formFace ?? this.bossFace, F = this.formD ?? {}, R = F.reach ?? this.data.boss.reach ?? 5, sg = i % 2 ? 1 : -1, at = (a, d) => ({ x: b.x + Math.cos(a) * d, z: b.z + Math.sin(a) * d });
     if (this.bossScale !== 1) { const h = this.data.partySpots[i]; return { x: h[0], z: h[1] }; }
     if (role === '탱') return at(f, R);
     if (role === '근딜') return at(f + Math.PI + sg * 0.5, R);
-    if (role === '힐') return at(f + Math.PI + sg * 1.0, 11);
-    return at(f + Math.PI - sg * 1.2, 13);
+    if (role === '힐') return at(f + Math.PI + sg * 1.0, F.heal ?? 11);
+    return at(f + Math.PI - sg * 1.2, F.ranged ?? 13);
   }
   moveBots(dt) {
     if (!this.data.botsMove) return;
@@ -1043,7 +1052,7 @@ export class Sim {
     for (const r of this.runners) out.push({ shape: 'circle', ...this.runnerPos(r), r: r.r, name: r.name, kind: 'show', color: 'yellow', start: r.t0, hitAt: r.t0 + r.dur });
     if (this.trees) for (const tr of this.trees.pos) out.push({ shape: 'circle', x: tr.x, z: tr.z, r: this.trees.r, name: '치유의 나무', kind: 'show', color: tr.readyAt <= this.t ? 'green' : 'gray', start: 0, hitAt: 9999 });
     if (this.curse) { const cu = this.curse; out.push({ shape: 'circle', ...(cu.taken ? this.player : cu.at), r: cu.taken ? cu.poison : 3.5, name: cu.taken ? `${cu.name} (가장자리로 들고 가기)` : `${cu.name} (내 옷장에서 E)`, kind: 'show', color: 'pink', start: cu.start, hitAt: cu.hitAt }); }
-    for (const h of this.hazards) out.push({ shape: 'circle', x: h.x, z: h.z, r: h.r, name: h.label ?? '독 장판', kind: 'avoid', color: 'pink', start: h.start, hitAt: h.start + 999, quietLabel: true });
+    for (const h of this.hazards) if (!h.botOnly) out.push({ shape: 'circle', x: h.x, z: h.z, r: h.r, name: h.label ?? '독 장판', kind: 'avoid', color: 'pink', start: h.start, hitAt: h.start + 999, quietLabel: true });
     if (this.strikes?.cur) { const sk = this.strikes, c = sk.cur, nm = `${sk.name} ${c.k + 1}번${c.me ? ' (내 차례)' : ''}`;
       if (!c.hit) out.push({ shape: 'circle', x: c.x, z: c.z, r: sk.r, name: nm, kind: 'avoid', color: 'red', start: c.T - sk.lock, hitAt: c.T });
       if (!c.swept) out.push({ ...this.strikeSweep(c), name: `${nm} 반면 휩쓸기`, kind: 'avoid', color: 'red', start: c.T - sk.lock, hitAt: c.T + sk.sd }); }
@@ -1057,6 +1066,7 @@ export class Sim {
     for (const L of this.lasers) for (const ln of this.laserLines(L)) out.push({ shape: 'line', ...ln, w: L.width, name: L.name, kind: 'show', color: 'red', start: this.t, hitAt: L.lockAt });
     if (this.spin) { const sp = this.spin; out.push({ ...this.spinShape(this.t), name: sp.name, kind: 'avoid', color: 'blue', start: sp.t0, hitAt: this.t < sp.t0 + sp.warn ? sp.t0 + sp.warn : sp.end, live: this.t >= sp.t0 + sp.warn }); }
     this.visibleMirror(out);
+    if (this.dc) this.visibleDragon(out);
     return out;
   }
   // 거울 던전 표시: 조준 중인 직선(흰 조준선 + 연한 띠), 얼음이 막은 거울 공격, 파티원 발밑 끌어당김 원, 연습 모드(hint) 정답 자리
@@ -1081,7 +1091,277 @@ export class Sim {
     const km = this.keyMirror(), mf = this.tele.find(s => s.kind === 'foot' && s.track === 'me' && s.judgeKey && !(s.trackUntil <= this.t));
     if (km && mf) G({ x: km.x * 0.62, z: km.z * 0.62 }, '내 원을 놓을 자리(연습 모드)', 2);
   }
-  orbitPos(o) { const a0 = (o.ang + o.vel * Math.max(0, this.t - o.t0)) * Math.PI / 180; return Array.from({ length: o.n }, (_, k) => ({ x: Math.cos(a0 + k * TAU / o.n) * o.R, z: Math.sin(a0 + k * TAU / o.n) * o.R })); }
+  // ── 거룡의 발톱(이그레우스): 광폭화·코어·인장·용혼 각성·뇌정 폭풍·월드 붕괴·회오리·날개 장판·부유(무대 전환) ──
+  rage() { const G = this.data.dragon; return Math.min(G.rageMax ?? 360, Math.floor(this.t * (G.rageRate ?? 1)) + this.dc.rageAdd); }
+  sigils(kind) { return this.dc.sig.filter(s => !kind || s.kind === kind); }
+  sigilOf(w) { return this.dc.sig.find(s => s.who === w); }
+  whoName(w) { return w === 'me' ? '나' : `파티원(${this.botRoles()[w] ?? w})`; }
+  fireIn() { const F = this.dc.fire; return (F.rOut ?? this.data.arena.radius) - F.w; }
+  // 코어를 받을 사람: &sigil에 고른 종류는 나, 나머지는 바람=탱커(내가 탱커면 근딜)·번개=원딜→힐 순. alt: 아직 코어가 없는 다른 파티원
+  coreOwner(kind, e) {
+    if (e.owner === 'me') return 'me';
+    const busy = new Set(this.dc.cores.map(c => c.own)), R = this.botRoles();
+    if ((this.data.sigil ?? 'thunder') === kind && !e.alt && !busy.has('me')) return 'me';
+    for (const r of e.owner ? [e.owner] : kind === 'wind' && !e.alt ? ['탱', '근딜'] : ['원딜', '힐', '근딜']) { const i = R.findIndex((x, k) => x === r && !busy.has(k)); if (i >= 0) return i; }
+    return null;
+  }
+  swoopAxes(S) { const dx = S.b.x - S.a.x, dz = S.b.z - S.a.z, l = Math.hypot(dx, dz) || 1, f = { x: dx / l, z: dz / l }; return { f, rt: { x: -f.z, z: f.x } }; }   // rt: 진행 방향의 오른쪽(위에서 볼 때)
+  swoopBox(S) { const { f, rt } = this.swoopAxes(S), c = { x: this.boss.x + rt.x * S.side * S.w / 2, z: this.boss.z + rt.z * S.side * S.w / 2 }; return { shape: 'line', a: { x: c.x - f.x * S.len / 2, z: c.z - f.z * S.len / 2 }, b: { x: c.x + f.x * S.len / 2, z: c.z + f.z * S.len / 2 }, w: S.w }; }
+  // 발밑 낙뢰 때 파티원이 흩어질 자리: 탱커는 보스 앞, 나머지는 보스 뒤쪽 반원
+  boltSpots() {
+    const R = this.data.arena.radius, rr = Math.min(11, R - 2.5), f = this.bossFace, b = this.boss, roles = this.botRoles(), A = [0.75, -0.75, 1.7, -1.7, 2.4]; let k = 0;
+    return this.bots.map((_, i) => { if (roles[i] === '탱') return null; const a = f + Math.PI + A[k++], q = { x: b.x + Math.cos(a) * rr, z: b.z + Math.sin(a) * rr }, r = Math.hypot(q.x, q.z), m = R - 2; return r > m ? { x: q.x * m / r, z: q.z * m / r } : q; });
+  }
+  // 파티원 착지 자리(섬 기준): 탱커는 보스 앞(북쪽), 나머지는 내 착지 자리에서 8m 넘게 떨어진 양옆
+  landSpot(i, FL) { if (this.botRoles()[i] === '탱') return { x: 0, z: -9 }; const k = this.botRoles().slice(0, i).filter(r => r !== '탱').length, s = [[-7, 3], [7, 3], [-8.5, -3], [8.5, -3]][k % 4]; return { x: s[0], z: s[1] }; }
+  spawnDragon(e) {
+    const D = this.dc, hit = e.t + (e.cast ?? 0), R = this.data.arena.radius;
+    if (e.type === 'bossFly') {   // 보스 높이(이동은 move로): anchor가 있으면 그동안 파티 대형을 그 자리에 붙여 둔다
+      D.fly = { y0: this.bossY ?? 0, y1: e.y, t0: e.t, dur: e.dur ?? 1.5 };
+      if ('anchor' in e) { this.formAnchor = e.anchor && { x: e.anchor[0], z: e.anchor[1] }; this.formFace = e.anchor ? this.bossFace : null; }
+    } else if (e.type === 'edgeFire') D.fire = { name: e.name, w: e.width ?? 5, rOut: e.rOut, start: e.t, until: e.t + e.dur, in: false };
+    else if (e.type === 'core') {   // 가장자리 쪽에서 생겨 cast초에 걸쳐 보스에게 다가간다
+      const at = polar(deg(e.ang), e.r ?? 16);
+      D.cores.push({ id: ++D.coreN, kind: e.kind, name: e.name, from: at, x: at.x, z: at.z, y: 1.8, t0: e.t, hitAt: hit, hp: e.hp, max: e.hp, pdps: e.partyDps ?? 0.3, own: this.coreOwner(e.kind, e), mine: 0, sigilUntil: e.sigilUntil ?? hit + 60, burst: e.burst, shield: !!e.shield });
+    } else if (e.type === 'awaken') {   // 시전 → gap초 뒤 각성 배너 → window초 안에 두 인장이 collideR 안으로
+      const open = hit + (e.gap ?? 2);
+      D.awaken = { name: e.name, t0: e.t, castEnd: hit, open, close: open + (e.window ?? 3), castOnly: !!e.castOnly, stun: e.stun ?? 6, vuln: e.vuln ?? 11 };
+      D.cast = { name: e.castName ?? 'Dragon Soul Awaken(용혼 각성)', t0: e.t, until: hit };
+    } else if (e.type === 'footBolt') {   // 전원 발밑 원이 lock초 전까지 따라다니다 고정 → 낙뢰. 내 원은 다른 원과 gap 이상
+      const lockAt = hit - (e.lock ?? 0.3);
+      ['me', ...this.bots.map((_, i) => i)].forEach(w => { const q = this.who(w); this.add({ name: w === 'me' ? e.name : '', kind: w === 'me' ? 'dcBolt' : 'dcMark', shape: 'circle', x: q.x, z: q.z, r: e.r ?? 3, gap: e.gap ?? 6, hitAt: hit, color: 'red', track: w, trackUntil: lockAt, quietLabel: w !== 'me' }); });
+      this.boltSpots().forEach((q, i) => { if (q) this.botHold[i] = { ...q, until: hit + 0.3 }; });
+    } else if (e.type === 'repulse') this.add({ name: e.name, kind: 'dcKnock', shape: 'circle', x: this.boss.x, z: this.boss.z, r: e.r ?? 18, push: e.push ?? 8, hitAt: hit, color: 'red' });
+    else if (e.type === 'scatter') {   // 무작위 원 n개(onPeople개는 누군가의 발밑)
+      const c = e.around === 'center' ? { x: 0, z: 0 } : { ...this.boss }, ppl = [this.player, ...this.bots], spots = [];
+      for (let k = 0; k < (e.onPeople ?? 0); k++) { const q = ppl[Math.floor(this.rng() * ppl.length)]; spots.push({ shape: 'circle', x: q.x, z: q.z, r: e.r }); }
+      for (let k = 0; spots.length < e.n && k < 200; k++) { const a = this.rng() * TAU, d = e.rMin + this.rng() * (e.rMax - e.rMin), q = { x: c.x + Math.cos(a) * d, z: c.z + Math.sin(a) * d }; if (Math.hypot(q.x, q.z) <= R - 1) spots.push({ shape: 'circle', ...q, r: e.r }); }
+      this.add({ name: e.name, kind: 'avoid', shape: 'multi', spots, hitAt: hit, color: 'red' });
+    } else if (e.type === 'storm') {   // 시전 뒤 delay초에 보호막: limit초 안에 파티 딜 + 내 딜로 깨야 한다
+      D.storm = { name: e.name, startAt: hit + (e.delay ?? 0), hp: e.hp, max: e.hp, pdps: e.partyDps ?? 0.9, limit: e.limit ?? 28, late: e.late ?? 21, on: false, mine: 0, noShield: !!e.noShield };
+      D.cast = { name: e.castName ?? 'Lightning Storm(뇌정 폭풍)', t0: e.t, until: hit };
+    } else if (e.type === 'collapse') D.collapse = { name: e.name, t0: e.t, until: e.t + e.dur, to: e.to ?? 18 };
+    else if (e.type === 'tornadoes') for (let k = 0; k < e.n; k++) {   // 느리게 떠도는 회오리(시드 고정 무작위)
+      let q, n = 0; do { const a = this.rng() * TAU, d = 3 + this.rng() * (R - 6); q = { x: Math.cos(a) * d, z: Math.sin(a) * d }; } while (dist(q, this.player) < 7 && ++n < 50);
+      const o = this.addProp({ kind: 'tornado', ...q, r: e.r ?? 2.5, until: e.t + e.dur, color: e.color, dir: this.rng() * TAU, sp: e.speed ?? 2, push: e.push ?? 5 });
+      o.hz = { x: q.x, z: q.z, r: o.r + 1, botOnly: true, start: e.t, until: o.until }; this.hazards.push(o.hz); D.tor.push(o);
+    } else if (e.type === 'swoop') {   // 전투장 밖 무작위 방위에서 한쪽 날개가 빛나고(warn) 가운데를 가로지르며 그 날개 쪽 절반을 쓴다
+      const az = e.az != null ? deg(e.az) : this.rng() * TAU, side = e.side ?? (this.rng() < 0.5 ? 1 : -1), L = R + (e.out ?? 8), go = e.t + (e.warn ?? 2);
+      const S = { name: e.name, t0: e.t, go, end: go + (e.dur ?? 2.7), a: polar(az, L), b: polar(az + Math.PI, L), side, w: e.w ?? 25, len: e.len ?? 12.5, from: { ...this.boss }, hit: false };
+      D.swoops.push(S); const { rt } = this.swoopAxes(S);
+      this.bots.forEach((b, i) => { const lat = (b.x * rt.x + b.z * rt.z) * side; if (lat > -4) { let q = { x: b.x - rt.x * side * (lat + 6), z: b.z - rt.z * side * (lat + 6) }; const r = Math.hypot(q.x, q.z), m = R - 3; if (r > m) q = { x: q.x * m / r, z: q.z * m / r }; this.botHold[i] = { ...q, until: S.end + 0.3 }; } });
+    } else if (e.type === 'float') {   // 가운데 바람 기둥에서 F → ride초 비행 → 하늘섬 착지와 함께 무대 전환
+      D.float = { name: e.name, t0: e.t, limit: e.t + (e.limit ?? 15), ride: e.ride ?? 8, island: { x: e.island[0], z: e.island[1] }, y: e.y ?? 80, r: e.r ?? 13, land: e.land ?? [0, 8], landAt: e.landAt ?? e.t + 8, form: e.form ?? null, pillar: { x: 0, z: 0, r: e.pillarR ?? 4 }, me: null, bots: this.bots.map((_, i) => ({ go: e.t + 1.5 + i * 0.8 })) };
+      this.bots.forEach((_, i) => { const a = i * TAU / this.bots.length; this.botHold[i] = { x: Math.cos(a) * 2, z: Math.sin(a) * 2, until: e.t + 40 }; });
+    } else if (e.type === 'orbs') {   // 번개 구체: 보스에서 인장 없는 사람에게 날아가고, 인장 보유자(차례대로 맡음)가 길목에 서서 막는다
+      const H = this.sigils(e.kind ?? 'thunder').map(s => s.who), ppl = ['me', ...this.bots.map((_, i) => i)].filter(w => !H.includes(w));
+      for (let k = 0; k < (e.n ?? 3); k++) D.orbs.push({ name: e.name, tgt: ppl[Math.floor(this.rng() * ppl.length)], bl: H.length ? H[k % H.length] : null, t0: e.t, go: e.t + (e.warn ?? 2) + k * (e.gap ?? 1), dur: e.travel ?? 1.5, r: e.r ?? 2.8, x: this.boss.x, z: this.boss.z, y: 6 });
+    } else if (e.type === 'castBar') D.cast = { name: e.label ?? e.name, t0: e.t, until: e.t + e.dur };
+  }
+  resolveDragon(s, safe) {
+    const p = this.player;
+    if (s.kind === 'dcBolt') {
+      const others = this.tele.filter(x => x.kind === 'dcMark' && x.hitAt === s.hitAt), near = others.reduce((a, x) => !a || dist(x, s) < dist(a, s) ? x : a, null), dmin = near ? dist(near, s) : 99, inOther = others.find(x => dist(x, p) <= x.r);
+      const ok = dmin >= s.gap && !inOther;
+      this.result(s.name, ok, ok ? `가장 가까운 원과 ${dmin.toFixed(1)}m — 겹치지 않음` : inOther ? `${this.whoName(inOther.track)}의 원 안에 서 있다가 낙뢰에 맞음` : `내 원이 ${this.whoName(near.track)}의 원과 ${dmin.toFixed(1)}m(${s.gap}m 이상 떨어져야 함) — 낙뢰가 겹침`);
+    } else if (s.kind === 'dcKnock') {
+      if (safe) return this.result(s.name, true, '회피 무적으로 넉백을 무시');
+      const d = dist(s, p); if (d > s.r) return this.result(s.name, true, `원 밖(보스에서 ${d.toFixed(0)}m)`);
+      const R = this.data.arena.radius, F = this.dc.fire && this.t < this.dc.fire.until ? this.dc.fire : null, fin = F ? this.fireIn() : Infinity, l = d || 1;
+      let to = { x: p.x + (p.x - s.x) / l * s.push, z: p.z + (p.z - s.z) / l * s.push }; const nr = Math.hypot(to.x, to.z), ok = nr < fin && nr <= R;
+      if (nr > R - 1) to = { x: to.x * (R - 2) / nr, z: to.z * (R - 2) / nr };
+      p.drag = { from: { x: p.x, z: p.z }, to, t0: this.t, dur: 0.5 }; if (F && !ok) F.in = true;
+      this.result(s.name, ok, ok ? `넉백 ${s.push}m — 반경 ${nr.toFixed(0)}m에 착지${F ? `(불길 고리 ${fin.toFixed(0)}m 안쪽)` : ''}` : nr > R ? `넉백으로 바닥 밖(${nr.toFixed(0)}m)까지 밀려 떨어질 뻔함 — 보스 가까이 서거나 원 밖·회피 무적으로` : `넉백으로 불길 고리(${fin.toFixed(0)}m 바깥)까지 밀림 — 보스에서 ${Math.floor(fin - s.push - 1)}m 안에 서거나 원(${s.r}m) 밖·회피 무적으로`);
+    }
+  }
+  coreBreak(c) {
+    const D = this.dc, K = c.kind === 'wind' ? '바람' : '번개', other = c.kind === 'wind' ? 'thunder' : 'wind';
+    const ppl = [['me', this.player], ...this.bots.map((b, i) => [i, b])].filter(([w]) => !D.sig.some(s => s.who === w && s.kind === other));   // 다른 종류 인장을 가진 사람은 받지 않는다(추정)
+    const [w] = ppl.reduce((a, b) => dist(b[1], c) < dist(a[1], c) ? b : a), sh = Math.round(c.mine / c.max * 100);
+    c.done = true; D.sig = D.sig.filter(s => s.who !== w); D.sig.push({ kind: c.kind, who: w, until: c.sigilUntil, t0: this.t });
+    D.fxq.push({ kind: 'coreBreak', core: c.kind, t: this.t, x: c.x, z: c.z, y: c.y });
+    if (typeof c.own === 'number') delete this.botHold[c.own];
+    if (w === 'me') this.banner = { text: `탈취 성공! ${K}의 인장을 획득했습니다! 바람과 번개가 충돌하지 않도록 주의하세요!`, color: 'green', until: this.t + 3 };
+    const got = this.whoName(w);
+    this.result(c.name, c.own !== 'me' || w === 'me', w === 'me' ? `코어를 깨는 순간 내가 가장 가까움 — ${K}의 인장 획득(내 딜 ${sh}%)${c.own !== 'me' ? ` · 계획(${c.own == null ? '없음' : this.whoName(c.own)})과 다름` : ''}`
+      : c.own === 'me' ? `코어는 깼지만 ${got}이(가) 더 가까워 ${K}의 인장을 가져감 — 깨질 때 코어 바로 밑(빨간 원)에 서 있어야 함(내 딜 ${sh}%)` : `코어 격파(내 딜 ${sh}%) — ${got}이(가) ${K}의 인장을 받음`);
+    if (c.burst && w !== 'me') this.add({ name: `${K}의 코어 폭발(반경 ${c.burst}m)`, kind: 'avoid', shape: 'circle', x: c.x, z: c.z, r: c.burst, hitAt: this.t + 0.9, color: 'red', type: 'coreBurst' });
+  }
+  coreAbsorb(c) {
+    const D = this.dc, add = this.data.dragon.absorbRage ?? 38;
+    c.done = true; D.rageAdd += add; if (typeof c.own === 'number') delete this.botHold[c.own];
+    D.fxq.push({ kind: 'absorb', core: c.kind, t: this.t, x: c.x, z: c.z, y: c.y });
+    this.banner = { text: '탈취 실패! 이그레우스가 코어를 흡수해 광폭화 수치가 크게 상승했습니다!', color: 'red', until: this.t + 5 };
+    this.result(c.name, false, `시간 안에 못 깸(남은 체력 ${Math.round(c.hp / c.max * 100)}%, 내 딜 ${Math.round(c.mine / c.max * 100)}%) — 보스가 흡수, 광폭화 +${add}. 코어를 화면 정면에 두고(보스보다 코어 쪽으로) 쳐야 함`);
+  }
+  awakenOk(aw, w, th, mine) {
+    const D = this.dc, a = this.who(w.who), b = this.who(th.who);
+    D.sig = D.sig.filter(s => s !== w && s !== th); D.awaken = null; D.vulnUntil = this.t + aw.vuln;
+    D.fxq.push({ kind: 'clash', t: this.t, x: (a.x + b.x) / 2, z: (a.z + b.z) / 2 });
+    this.bossPose = { anim: this.data.dragon.vulnAnim ?? [], t0: this.t }; this.bossHoldUntil = Math.max(this.bossHoldUntil, this.t + aw.vuln);
+    this.banner = { text: '이그레우스가 취약에 빠졌습니다!', color: 'green', until: this.t + 3 };
+    for (const s of [w, th]) if (typeof s.who === 'number') delete this.botHold[s.who];
+    this.result(aw.name, true, mine ? `각성 배너 뒤 ${(this.t - aw.open).toFixed(1)}초 만에 ${this.whoName(w.who === 'me' ? th.who : w.who)}와 풍뢰 합격 — 각성 저지, 보스 취약 ${aw.vuln}초` : `(정보) 파티원끼리 풍뢰 합격 — 각성 저지, 보스 취약 ${aw.vuln}초`);
+  }
+  awakenFail(aw, W, T, mine) {
+    const D = this.dc, CR = this.data.dragon.collideR ?? 7; D.awaken = null; D.bossShieldUntil = this.t + 10;
+    this.freezeUntil = Math.max(this.freezeUntil, this.t + aw.stun); this.freezeText = '스턴 — 각성 저지 실패(이동·스킬 불가)';
+    this.bossPose = { anim: this.data.dragon.failAnim ?? [], t0: this.t };
+    this.banner = { text: '이그레우스가 각성하여 추가 실드를 얻었습니다.', color: 'red', until: this.t + 4 };
+    const me = this.sigilOf('me'), o = me && (me.kind === 'wind' ? T : W)[0];
+    const why = !W.length || !T.length ? `${!W.length ? '바람' : '번개'}의 인장을 가진 사람이 없음(코어를 놓쳤거나 인장이 사라짐)` : o ? `${this.whoName(o.who)}와 ${dist(this.player, this.who(o.who)).toFixed(0)}m — 각성 배너 뒤 ${(aw.close - aw.open).toFixed(0)}초 안에 ${CR}m 안으로 붙어야 함` : '파티원끼리 만나지 못함';
+    this.result(aw.name, !mine, `${mine ? '' : '(정보) '}각성 저지 실패: ${why} — 보스 추가 실드, 전원 ${aw.stun}초 스턴`);
+  }
+  dcFall() { const p = this.player, R = this.data.arena.radius, r = Math.hypot(p.x, p.z) || 1, k = Math.max(0, R - 3) / r; p.x *= k; p.z *= k; this.freezeUntil = Math.max(this.freezeUntil, this.t + 1.5); this.freezeText = '추락 — 다시 올라오는 중'; p.iframe = Math.max(p.iframe, 1.5); }
+  // 무대 전환: 하늘섬 중심이 새 원점, 반경 r. 늦게 착지하면 뒤 기믹을 그만큼 미룬다
+  stageGo(FL) {
+    const O = { x: FL.island.x, y: FL.y, z: FL.island.z }, p = this.player, mv = q => ({ x: q.x - O.x, z: q.z - O.z });
+    this.stage = O; this.data.arena.radius = FL.r;
+    Object.assign(p, mv(p)); p.y = 0;
+    this.boss = { x: 0, z: 0 }; this.bossY = 0; this.dc.fly = null; this.bmove = null; this.bq = []; this.formAnchor = null; this.formFace = null; this.formD = FL.form;
+    this.bots.forEach((b, i) => { Object.assign(b, mv(b)); delete this.botHold[i]; const B = FL.bots[i]; if (!B.ride) { const sp = this.landSpot(i, FL); B.ride = { from: { x: b.x, z: b.z }, to: sp, t0: this.t, dur: FL.ride, staged: true }; }
+      else B.ride = { ...B.ride, from: mv(B.ride.from), to: mv(B.ride.to) };
+      this.botDrag[i] = { ...B.ride, until: B.ride.t0 + B.ride.dur }; });
+    this.hazards = []; this.props = []; this.dc.tor = []; this.dc.fire = null;
+    const delay = Math.max(0, this.t - FL.landAt); this.shiftAt = FL.landAt; this.shiftBy = delay;
+    if (delay) { for (const e of this.pending) if (e.t >= FL.landAt) e.t += delay; this.data.duration += delay; }
+    this.dc.fxq.push({ kind: 'stage', t: this.t });
+  }
+  stepDragon(dt, input) {
+    const D = this.dc, G = this.data.dragon, p = this.player, R = this.data.arena.radius, CR = G.collideR ?? 7;
+    if (this.rage() >= (G.rageMax ?? 360)) { this.result('광폭화', false, `광폭화 ${G.rageMax ?? 360} 도달 — 모든 힘을 해방해 전멸(코어 흡수 ${Math.round(D.rageAdd / (G.absorbRage ?? 38))}번)`); this.done = true; return; }
+    if (D.fly) { const u = Math.min(1, (this.t - D.fly.t0) / D.fly.dur); this.bossY = D.fly.y0 + (D.fly.y1 - D.fly.y0) * u * u * (3 - 2 * u); if (u >= 1) D.fly = null; }
+    if (D.cast && this.t >= D.cast.until) D.cast = null;
+    // 내 딜(기준 딜 1초 = 1): 지난 걸음에 조준한 코어, 아니면 보호막으로
+    const dd = this.combat ? (this.combat.dmg - D.lastDmg) / (this.combat.cls.benchmark?.dps ?? G.bench ?? 3450000) : 0; D.lastDmg = this.combat?.dmg ?? 0;
+    const tg = this.aimAt?.core && D.cores.find(c => c.id === this.aimAt.core);
+    if (tg) { tg.hp -= dd; tg.mine += dd; } else if (D.storm?.on) { D.storm.hp -= dd; D.storm.mine += dd; }
+    // 코어: 보스에게 다가가며 파티 딜로 깎인다. 받을 파티원은 코어 밑으로, 내 코어 곁의 파티원은 비켜선다
+    for (const c of D.cores) {
+      const u = Math.min(1, (this.t - c.t0) / (c.hitAt - c.t0)), B = this.boss;
+      c.x = c.from.x + (B.x - c.from.x) * u; c.z = c.from.z + (B.z - c.from.z) * u; c.y = 1.8 + ((this.bossY ?? 0) + 4 - 1.8) * u * u;
+      c.hp -= c.pdps * dt;
+      if (typeof c.own === 'number') this.botHold[c.own] = { x: c.x, z: c.z, until: this.t + 0.3 };
+      if (c.hp <= 0) this.coreBreak(c); else if (this.t >= c.hitAt) this.coreAbsorb(c);
+    }
+    D.cores = D.cores.filter(c => !c.done);
+    for (const c of D.cores) if (c.own === 'me') this.bots.forEach((b, i) => { const d = dist(b, c); if (d < 7.5) this.botHold[i] = { x: c.x + (b.x - c.x) / (d || 1) * 9.5, z: c.z + (b.z - c.z) / (d || 1) * 9.5, until: this.t + 0.5 }; });
+    // 인장: 평소 두 종류 보유자가 collideR 안이면 풍뢰 폭발(각성 시전부터 배너 끝까지는 제외)
+    D.sig = D.sig.filter(s => s.until > this.t);
+    const W = this.sigils('wind'), T = this.sigils('thunder'), aw = D.awaken, prep = aw && !aw.castOnly;
+    for (const w of W) for (const th of T) {
+      const a = this.who(w.who), b = this.who(th.who), d = dist(a, b), key = `${w.who}|${th.who}`, near = d <= CR;
+      if (near && !D.clash[key] && !prep) { D.fxq.push({ kind: 'clash', t: this.t, x: (a.x + b.x) / 2, z: (a.z + b.z) / 2, small: true });
+        if (w.who === 'me' || th.who === 'me') this.result('풍뢰 충돌', false, `${this.whoName(w.who === 'me' ? th.who : w.who)}의 ${w.who === 'me' ? '번개' : '바람'}의 인장과 ${d.toFixed(1)}m — ${CR}m 안으로 붙어 풍뢰 폭발(각성을 끊을 때만 붙어야 함)`); }
+      D.clash[key] = near;
+      // 인장을 든 파티원은 평소 상대 인장 보유자에게서 비켜선다
+      const mv = typeof th.who === 'number' ? th.who : typeof w.who === 'number' ? w.who : null;
+      if (!prep && mv != null && d < CR + 2) { const o = mv === th.who ? a : b, q = this.who(mv), l = d || 1; this.botHold[mv] = { x: o.x + (q.x - o.x) / l * (CR + 3.5), z: o.z + (q.z - o.z) / l * (CR + 3.5), until: this.t + 0.6 }; }
+    }
+    if (aw?.castOnly && this.t >= aw.castEnd) D.awaken = null;
+    else if (aw && this.t >= aw.castEnd) {
+      const mine = [...W, ...T].some(s => s.who === 'me');
+      if (!mine && W[0] && T[0]) this.botHold[T[0].who] = { ...this.who(W[0].who), until: this.t + 0.3 };   // 파티원 인장끼리 서로 다가간다
+      if (this.t >= aw.open) {
+        if (!aw.shown) { aw.shown = true; this.banner = { text: '이그레우스가 각성 중입니다. 바람 번개의 충돌로 발생하는 에너지로 각성을 저지할 수 있습니다!', color: 'green', until: this.t + 3 }; }
+        let pr = null; for (const w of W) for (const th of T) if (!pr && dist(this.who(w.who), this.who(th.who)) <= CR) pr = [w, th];
+        if (pr) this.awakenOk(aw, ...pr, mine); else if (this.t >= aw.close) this.awakenFail(aw, W, T, mine);
+      }
+    }
+    // 뇌정 폭풍 보호막
+    const S = D.storm;
+    if (S && !S.on && this.t >= S.startAt) { if (S.noShield) D.storm = null; else { S.on = true; S.t0 = this.t; this.banner = { text: '얼른 폭발 스킬로 적의 실드를 격파하고, 번개 폭풍을 차단하세요!', color: 'pink', until: this.t + 5 }; D.fxq.push({ kind: 'shield', t: this.t }); } }
+    if (S?.on) { S.hp -= S.pdps * dt; const sh = Math.round(S.mine / S.max * 100);
+      if (S.hp <= 0) { this.result(S.name, true, `${(this.t - S.t0).toFixed(1)}초 만에 보호막 파괴(내 딜 ${sh}%) — 번개 폭풍 차단`); D.storm = null; D.fxq.push({ kind: 'shieldBreak', t: this.t }); this.banner = { text: '이그레우스가 취약에 빠졌습니다!', color: 'green', until: this.t + 3 }; }
+      else if (this.t >= S.t0 + S.limit) { this.result(S.name, false, `${S.limit}초 안에 못 깸(남은 ${Math.round(S.hp / S.max * 100)}%, 내 딜 ${sh}%) — 번개 폭풍이 전투장을 덮음. 보호막이 뜨면 폭발 스킬·궁극기를 몰아 써야 함`); D.storm = null; D.purpleUntil = this.t + 4; }
+      else S.purple = this.t >= S.t0 + S.late; }
+    // 월드 붕괴
+    const C = D.collapse;
+    if (C && this.t >= C.until) { const r = Math.hypot(p.x, p.z), ok = r <= C.to; D.collapse = null; D.collapsed = true; this.data.arena.radius = C.to; D.fxq.push({ kind: 'collapse', t: this.t });
+      this.result(C.name, ok, ok ? `안쪽 원판(반경 ${C.to}m) 안 ${r.toFixed(0)}m — 바깥 고리 붕괴를 피함` : `반경 ${r.toFixed(0)}m 바깥 고리에 남아 추락 — 금색 눈금 고리(${C.to}m) 안으로 들어가야 함`); if (!ok) this.dcFall(); }
+    // 가장자리 불길 고리
+    const F = D.fire;
+    if (F && this.t >= F.until) D.fire = null;
+    else if (F) { const inn = Math.hypot(p.x, p.z) >= this.fireIn() && !p.drag && !(p.y > 2); if (inn && !F.in) this.result(F.name, false, `불길 고리(반경 ${this.fireIn().toFixed(0)}m 바깥)에 들어감 — 고리 안쪽에 있어야 함`); F.in = inn; }
+    // 회오리: 천천히 방향을 틀며 떠돌고, 닿으면 밀려난다
+    for (const q of D.tor) {
+      q.dir += (this.rng() - 0.5) * 1.5 * dt; let nx = q.x + Math.cos(q.dir) * q.sp * dt, nz = q.z + Math.sin(q.dir) * q.sp * dt;
+      if (Math.hypot(nx, nz) > this.data.arena.radius - 2) { const n = Math.atan2(q.z, q.x); q.dir = 2 * n + Math.PI - q.dir + (this.rng() - 0.5) * 0.6; nx = q.x; nz = q.z; }   // 가장자리에서 튕겨 나온다(가운데로 몰리지 않게)
+      q.x = q.hz.x = nx; q.z = q.hz.z = nz;
+      const d = dist(q, p);
+      if (d <= q.r + 0.4 && !(p.iframe > 0) && !p.drag && !(q.cool > this.t)) { q.cool = this.t + 1.5; const l = d || 1, Rm = this.data.arena.radius - 1; let to = { x: p.x + (p.x - q.x) / l * q.push, z: p.z + (p.z - q.z) / l * q.push }; const r = Math.hypot(to.x, to.z); if (r > Rm) to = { x: to.x * Rm / r, z: to.z * Rm / r };
+        p.drag = { from: { x: p.x, z: p.z }, to, t0: this.t, dur: 0.4 }; this.result('회오리', false, `회오리에 닿아 ${q.push}m 날아감 — 회오리 길목을 미리 비켜야 함`); }
+    }
+    D.tor = D.tor.filter(q => q.until > this.t);
+    // 날개 장판: 예고 동안 시작점으로 날아가 떠 있고, 진행 동안 반대편으로 가로지른다
+    for (const Sw of D.swoops) {
+      const { f, rt } = this.swoopAxes(Sw), u = this.t < Sw.go ? Math.min(1, (this.t - Sw.t0) / 1.2) : Math.min(1, (this.t - Sw.go) / (Sw.end - Sw.go)), A = this.t < Sw.go ? Sw.from : Sw.a, B = this.t < Sw.go ? Sw.a : Sw.b;
+      this.boss = { x: A.x + (B.x - A.x) * u, z: A.z + (B.z - A.z) * u }; this.bossFace = Math.atan2(f.z, f.x); this.bossHoldUntil = Math.max(this.bossHoldUntil, this.t + 0.2); this.bmove = null;
+      if (this.t >= Sw.go && !Sw.hit && inside(this.swoopBox(Sw), p) && !(p.iframe > 0)) Sw.hit = true;
+      if (this.t >= Sw.end) { Sw.done = true; const lat = (p.x * rt.x + p.z * rt.z) * Sw.side;
+        this.result(Sw.name, !Sw.hit, `빛난 날개: ${Sw.side > 0 ? '오른쪽' : '왼쪽'}(보스 진행 방향 기준) · ${Sw.hit ? '빛난 날개 쪽 절반에서 맞음 — 반대쪽 절반으로 가야 함' : `${lat < 0 ? '반대쪽' : '빛난 쪽 끝'} 절반에서 피함`}`); }
+    }
+    D.swoops = D.swoops.filter(Sw => !Sw.done);
+    // 부유: 기둥 안에서 F(또는 시간 초과 시 강제) → ride초 비행. 착지 순간 무대 전환
+    const FL = D.float;
+    if (FL) {
+      const press = input.interact && dist(p, FL.pillar) <= FL.pillar.r + 0.5, O = () => this.stage ?? { x: 0, y: 0, z: 0 };
+      if (!FL.me && (press || this.t >= FL.limit)) {
+        this.result(FL.name, press, press ? `${(this.t - FL.t0).toFixed(1)}초 만에 바람 기둥에서 부유 — 하늘섬으로` : `${(FL.limit - FL.t0).toFixed(0)}초 안에 가운데 바람 기둥 안에서 F를 누르지 않음 — 늦게 끌려 올라감`);
+        FL.me = { from: { x: p.x, z: p.z }, to: { x: FL.island.x + FL.land[0], z: FL.island.z + FL.land[1] }, t0: this.t, dur: FL.ride };
+        this.freezeUntil = Math.max(this.freezeUntil, this.t + FL.ride); this.freezeText = '부유 — 하늘섬으로 날아가는 중';
+      }
+      FL.bots.forEach((B, i) => { const b = this.bots[i]; if (!B.ride && this.t >= B.go && (dist(b, FL.pillar) <= FL.pillar.r + 1 || this.t >= B.go + 6)) { const sp = this.landSpot(i, FL); B.ride = { from: { x: b.x, z: b.z }, to: { x: FL.island.x + sp.x, z: FL.island.z + sp.z }, t0: this.t, dur: FL.ride }; delete this.botHold[i]; this.botDrag[i] = { ...B.ride, until: 1e9 }; } });
+      const up = rd => { const u = Math.min(1, (this.t - rd.t0) / rd.dur), h = Math.min(1, u * 1.5); return { u, k: u * u * (3 - 2 * u), y: FL.y * h * h * (3 - 2 * h) }; };   // 높이는 앞쪽에서 빨리 오른다
+      if (FL.me && !FL.me.done) { const q = up(FL.me); p.x = FL.me.from.x + (FL.me.to.x - FL.me.from.x) * q.k; p.z = FL.me.from.z + (FL.me.to.z - FL.me.from.z) * q.k; p.y = q.y; if (q.u >= 1) { FL.me.done = true; p.y = 0; if (!this.stage) this.stageGo(FL); } }
+      FL.bots.forEach((B, i) => { if (B.ride) this.botY[i] = up(B.ride).y - (B.ride.staged ? FL.y : O().y); });   // staged: 무대 전환 뒤 아래 바닥에서 출발
+      if (this.stage && FL.bots.every(B => B.ride && this.t >= B.ride.t0 + B.ride.dur)) { D.float = null; this.botY = []; }
+    }
+    // 번개 구체(마스터)
+    for (const o of D.orbs) {
+      const tq = this.who(o.tgt);
+      if (this.t < o.go) { o.from = { ...this.boss }; o.to = { x: tq.x, z: tq.z };
+        if (typeof o.bl === 'number') { const b = this.bots[o.bl], dx = o.to.x - o.from.x, dz = o.to.z - o.from.z, u = Math.max(0.2, Math.min(0.8, ((b.x - o.from.x) * dx + (b.z - o.from.z) * dz) / (dx * dx + dz * dz || 1))); this.botHold[o.bl] = { x: o.from.x + dx * u, z: o.from.z + dz * u, until: o.go + o.dur }; }   // 막을 파티원은 길목에서 가장 가까운 곳으로
+        continue; }
+      const u = Math.min(1, (this.t - o.go) / o.dur); o.x = o.from.x + (o.to.x - o.from.x) * u; o.z = o.from.z + (o.to.z - o.from.z) * u; o.y = 6 - 4.5 * u;
+      if (o.bl != null && dist(this.who(o.bl), o) <= o.r) o.blocked = true;
+      if (u >= 1 || o.blocked) { o.done = true; D.fxq.push({ kind: 'orb', t: this.t, x: o.x, z: o.z, y: o.y, blocked: !!o.blocked });
+        if (o.bl === 'me') this.result(o.name, !!o.blocked, o.blocked ? '내 인장 돔으로 번개 구체를 막음' : `번개 구체가 ${this.whoName(o.tgt)}에게 맞음 — 보스와 대상을 잇는 화살표 위에 서야 함`);
+        else if (o.tgt === 'me' && !o.blocked) this.result(o.name, false, `번개 구체에 맞음${o.bl == null ? '(번개의 인장을 가진 사람이 없음)' : ''}`); }
+    }
+    D.orbs = D.orbs.filter(o => !o.done);
+    // 바닥 밖으로 나가면 추락
+    if (G.fall && !(FL?.me && !FL.me.done) && !p.drag && Math.hypot(p.x, p.z) > this.data.arena.radius + 0.3) { this.result('추락', false, `바닥(반경 ${this.data.arena.radius}m) 밖으로 나가 떨어짐`); this.dcFall(); }
+    this.aimAt = this.pickAim(input.aim);
+  }
+  // 조준: 코어가 사거리 안, 화면 정면 ±25° 안, 보스보다 그 방향에 가까울 때(코어 바로 밑 2m 안은 보스에 가려지지 않는다)
+  pickAim(A) {
+    const D = this.dc, p = this.player; if (!A || !D.cores.length) return null;
+    const rng = this.combat?.cls.range ?? 25, al = Math.hypot(A.x, A.z) || 1, ang = q => { const dx = q.x - p.x, dz = q.z - p.z, l = Math.hypot(dx, dz); return l < 0.3 ? 0 : Math.acos(Math.max(-1, Math.min(1, (dx * A.x + dz * A.z) / (l * al)))); };
+    const ab = ang(this.boss); let best = null;
+    for (const c of D.cores) { const a = ang(c), d = dist(c, p); if (d <= rng && a <= deg(25) && (a < ab || d < 2) && (!best || a < best.a)) best = { c, a }; }
+    return best ? { x: best.c.x, z: best.c.z, y: best.c.y, core: best.c.id } : null;
+  }
+  visibleDragon(out) {
+    const D = this.dc, R = this.data.arena.radius;
+    for (const c of D.cores) out.push({ shape: 'circle', x: c.x, z: c.z, r: 2.5, name: `${c.name} ${Math.max(0, Math.round(c.hp / c.max * 100))}%`, kind: 'dcShow', color: 'red', start: c.t0, hitAt: c.hitAt, live: true });   // 코어 바로 밑 빨간 원
+    if (D.collapse) out.push({ shape: 'ring', x: 0, z: 0, rIn: D.collapse.to - 0.4, rOut: D.collapse.to, name: `${D.collapse.name} — 반경 ${D.collapse.to}m 안으로`, kind: 'show', color: 'yellow', start: D.collapse.t0, hitAt: D.collapse.until, live: true });
+    for (const Sw of D.swoops) { const { rt } = this.swoopAxes(Sw), o = { x: rt.x * Sw.side * Sw.w / 2, z: rt.z * Sw.side * Sw.w / 2 };
+      if (this.t < Sw.go) out.push({ shape: 'line', a: { x: Sw.a.x + o.x, z: Sw.a.z + o.z }, b: { x: Sw.b.x + o.x, z: Sw.b.z + o.z }, w: Sw.w, name: Sw.name, kind: 'show', color: 'red', faint: true, start: Sw.t0, hitAt: Sw.go });
+      else out.push({ ...this.swoopBox(Sw), name: Sw.name, kind: 'dcShow', color: 'red', start: Sw.go, hitAt: Sw.end, live: true, locked: true }); }
+    const FL = D.float; if (FL && !FL.me) out.push({ shape: 'circle', ...FL.pillar, name: `${FL.name} — 가운데 바람 기둥에서 F`, kind: 'show', color: 'blue', start: FL.t0, hitAt: FL.limit });
+    if (D.storm?.purple || this.t < (D.purpleUntil ?? 0)) out.push({ shape: 'circle', x: 0, z: 0, r: R, name: '번개 폭풍 — 보라 번개 바닥', kind: 'show', color: 'purple', start: this.t, hitAt: this.t + 1, quietLabel: true });
+    for (const o of D.orbs) if (this.t < o.go) out.push({ shape: 'line', a: o.from ?? this.boss, b: o.to ?? this.who(o.tgt), w: 1.2, name: o.bl === 'me' ? `${o.name} (내가 막을 구체)` : '', kind: 'show', color: o.bl === 'me' ? 'yellow' : 'white', start: o.t0, hitAt: o.go, quietLabel: o.bl !== 'me' });
+    if (!this.data.hint) return;
+    const G = (q, name, r = 1.5) => q && out.push({ shape: 'circle', x: q.x, z: q.z, r, name, kind: 'show', color: 'green', start: this.t, hitAt: this.t + 1, hint: true });
+    for (const c of D.cores) if (c.own === 'me') G(c, '코어 바로 밑(연습 모드)');
+    const me = this.sigilOf('me'), aw = D.awaken;
+    if (me && aw && !aw.castOnly && this.t >= aw.castEnd) { const o = this.sigils(me.kind === 'wind' ? 'thunder' : 'wind')[0]; if (o) G(this.who(o.who), '여기로 모여 풍뢰 합격(연습 모드)', 2); }
+    for (const Sw of D.swoops) { const { rt } = this.swoopAxes(Sw), p = this.player, lat = (p.x * rt.x + p.z * rt.z) * Sw.side; G({ x: p.x - rt.x * Sw.side * Math.max(0, lat + 5), z: p.z - rt.z * Sw.side * Math.max(0, lat + 5) }, '반대쪽 절반(연습 모드)', 2); }
+    if (D.collapse) G({ x: 0, z: 0 }, '가운데(연습 모드)', 3);
+    if (FL && !FL.me) G(FL.pillar, '바람 기둥에서 F(연습 모드)', 2);
+  }
+  orbitPos(o) { const a0 =(o.ang + o.vel * Math.max(0, this.t - o.t0)) * Math.PI / 180; return Array.from({ length: o.n }, (_, k) => ({ x: Math.cos(a0 + k * TAU / o.n) * o.R, z: Math.sin(a0 + k * TAU / o.n) * o.R })); }
   aimDir(a) { const n = [this.player, ...this.bots].reduce((m, q) => dist(q, a) < dist(m, a) ? q : m); return Math.atan2(n.z - a.z, n.x - a.x); }
   get dark() { return this.t < this.darkUntil; }
   cageR() { const cg = this.cage; return Math.max(cg.rMin, cg.r0 - (cg.r0 - cg.rMin) * Math.max(0, this.t - cg.t0) / cg.dur); }

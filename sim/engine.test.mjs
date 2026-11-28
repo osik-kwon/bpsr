@@ -534,20 +534,157 @@ const idleFails = (name, file, n) => { const t = runMaster(file, { plan: [[0, nu
   assert.equal(s.score().ok, s.score().total);
 }
 
-// 시즌4 마스터 던전 미망・거룡의 발톱: 뇌운 사분면·척력 꼬리치기·낙뢰 3연·뇌구 막기
+// 시즌4 마스터 던전 미망・거룡의 발톱(이그레우스): 코어·인장·각성·보호막·붕괴·회오리·날개 장판·부유
 {
-  const d = JSON.parse(fs.readFileSync(new URL('./data/dragonclaw-master.json', import.meta.url)));
-  let s = new Sim(JSON.parse(JSON.stringify(d)));
-  while (!s.done && s.t < d.duration + 5) s.step(0.05, { mx: 0, mz: 0 });
-  const bad = s.log.filter(r => !r.ok).map(r => r.name);
-  assert.ok(bad.some(n => n.startsWith('뇌운')) && bad.some(n => n.startsWith('전체 낙뢰')) && bad.some(n => n.startsWith('반쪽 강하')), '가만히 있으면 뇌운·전체 낙뢰·반쪽 강하에서 실패해야 한다');
-  s = new Sim(JSON.parse(JSON.stringify(d)));
-  const go = (x, z) => { const dx = x - s.player.x, dz = z - s.player.z; return Math.hypot(dx, dz) < 0.25 ? { mx: 0, mz: 0 } : { mx: dx, mz: dz }; };
-  // 뇌운 시작 시각 c, 낙뢰 시작 시각 b 기준으로 한 바퀴
-  const round = (c, b) => [[c, [3, 14]], [c + 3.05, [-3, 14]], [c + 5, [0, 21]], [b + 0.05, [8, 21]], [b + 2.05, [0, 21]], [b + 4.05, [8, 21]], [b + 6, [0, 20]]];
-  const path = [[0, [3, 14]], ...round(12, 38), [22.05, [0, 14]], [25, [0, 21]], [55, [0, 24.5]], [70.05, [9, 22]], ...round(110, 128)];
-  path.sort((p, q) => p[0] - q[0]);
-  while (!s.done && s.t < d.duration + 5) s.step(0.05, go(...path.filter(q => q[0] <= s.t).pop()[1]));
-  console.log('dragonclaw-master 모범', s.score(), s.log.filter(r => !r.ok).map(r => r.t + ' ' + r.name + ': ' + r.msg));
-  assert.equal(s.score().ok, s.score().total);
+  const { Combat } = await import('./combat.js');
+  const { applyVariant } = await import('./engine.js');
+  const archer = JSON.parse(fs.readFileSync(new URL('./data/class-archer.json', import.meta.url)));
+  const load = (variant = null, sigil = 'thunder', seed = 1) => { const d = applyVariant(JSON.parse(fs.readFileSync(new URL('./data/dragonclaw-master.json', import.meta.url))), variant); d.events.sort((a, b) => a.t - b.t); d.sigil = sigil; d.seed = seed; return d; };
+  // 1) 가만히 서 있으면 코어·보호막·붕괴·날개 장판·부유에서 실패한다
+  for (const v of [null, 'fast', 'master']) {
+    const s = new Sim(load(v), new Combat({ role: 'dps', skills: {} })); while (!s.done) s.step(0.05, { mx: 0, mz: 0 });
+    const bad = s.log.filter(r => !r.ok).map(r => r.name);
+    assert.ok(bad.some(n => n.startsWith('바람의 코어')) && bad.some(n => n.startsWith('번개의 코어')) && bad.some(n => n.startsWith('Float')) && (v === 'fast' || (bad.some(n => n.startsWith('뇌정 폭풍')) && bad.some(n => n.startsWith('World Collapse')) && bad.some(n => n.startsWith('날개 장판')))), `dragonclaw ${v ?? '기본'}: 가만히 있으면 실패해야 한다 ${bad}`);
+    console.log('PASS', `dragonclaw-master 가만히(${v ?? '기본'})`, s.score(), '광폭화', s.rage());
+  }
+  // 2) 모범 풀이: 좌표를 정해 두지 않고 그때의 예고·코어·인장·날개·회오리 상태만 읽는다. 코어 조준·딜은 입력(aim·atk·skill)으로 흉내
+  const solve = ({ role = 'dps', sigil = 'thunder', variant = null, seed = 1 } = {}) => {
+    const d = load(variant, sigil, seed), cls = role === 'tank' ? { ...archer, tank: true } : role === 'heal' ? { ...archer, role: 'heal' } : archer;
+    const s = new Sim(d, new Combat(cls)), p = s.player, CR = d.dragon.collideR;
+    const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), SK = ['ult', 's1', 's2', 's3', 's4', 'sp'].filter(id => !cls.skills[id]?.move);   // 미끄러지는 스킬은 쓰지 않는다
+    while (!s.done) {
+      const D = s.dc, R = d.arena.radius, t = s.t, me = s.sigilOf('me'), aw = D.awaken && !D.awaken.castOnly ? D.awaken : null, other = me && (me.kind === 'wind' ? 'thunder' : 'wind');
+      const fireIn = () => { const up = s.pending.find(e => e.type === 'edgeFire' && e.t - t < 1.5); return D.fire ? s.fireIn() : up ? (up.rOut ?? R) - up.width : Infinity; };   // 불길 고리는 예고가 없으니 아는 시각 직전부터 비킨다
+      const swoop = D.swoops[0], swSoon = swoop || s.pending.some(e => e.type === 'swoop' && e.t - t < 3), knock = s.tele.find(x => x.kind === 'dcKnock' && x.hitAt - t <= 2.6);
+      const latOf = q => { const { rt } = s.swoopAxes(swoop); return (q.x * rt.x + q.z * rt.z) * swoop.side; };   // 빛난 날개 쪽으로 +
+      const bad = q => {
+        const r = Math.hypot(q.x, q.z);
+        if (r > R - 1.5 || r >= fireIn() - 1.2) return true;
+        if (s.tele.some(x => x.kind === 'avoid' && x.hitAt - t <= 2.6 && inside(x, q))) return true;
+        if (D.tor.some(o => Math.hypot(q.x - (o.x + Math.cos(o.dir) * o.sp * 0.6), q.z - (o.z + Math.sin(o.dir) * o.sp * 0.6)) <= o.r + (swSoon ? 1.5 : 2.4) || dist(o, q) <= o.r + (swSoon ? 1.4 : 2.2))) return true;
+        if (swoop && latOf(q) > -1.2) return true;
+        if (D.collapse && r > D.collapse.to - 3) return true;
+        if (knock && dist(q, knock) <= knock.r) { const l = dist(q, knock) || 1, n = { x: q.x + (q.x - knock.x) / l * knock.push, z: q.z + (q.z - knock.z) / l * knock.push }; if (Math.hypot(n.x, n.z) >= Math.min(fireIn(), R) - 1) return true; }
+        if (me && !aw && (s.sigils(other).some(o => dist(s.who(o.who), q) <= CR + 2) || D.cores.some(c => c.kind === other && dist(c, q) <= CR + 2.5))) return true;   // 상대 인장·상대 코어(받을 사람이 그 밑에 선다) 곁
+        return false;
+      };
+      const badM = q => bad(q) || [0, 1, 2, 3, 4, 5].some(k => bad({ x: q.x + Math.cos(k * 1.047) * 0.7, z: q.z + Math.sin(k * 1.047) * 0.7 }));
+      // 남과 gap 이상 떨어진 가장 가까운 자리(발밑 낙뢰·내가 탱커일 때 표식)
+      const apart = gap => { let best = null; const goals = s.bots.map((b, i) => s.botHold[i] && !Array.isArray(s.botHold[i]) ? s.botHold[i] : b);
+        for (let i = -14; i <= 14; i++) for (let j = -14; j <= 14; j++) { const q = { x: i, z: j }; if (Math.hypot(i, j) > R - 2.5 || bad(q) || s.bots.some((b, k) => dist(b, q) < gap || dist(goals[k], q) < gap)) continue; const c = dist(q, p); if (!best || c < best.c) best = { ...q, c }; }
+        return best; };
+      let g = null, interact = false, trapped = null;
+      const nextMine = s.pending.find(e => e.type === 'core' && e.kind === sigil && !e.alt && e.t - t < 6), myOrb = D.orbs.find(o => o.bl === 'me'), FL = D.float, myCore = D.cores.find(c => c.own === 'me'), bolt = s.tele.find(x => x.kind === 'dcBolt'), alone = s.tele.find(x => x.kind === 'alone');
+      if (FL && !FL.me) { g = FL.pillar; if (dist(p, FL.pillar) <= 2.5) interact = true; }
+      else if (myOrb) { const A = myOrb.from ?? s.boss, B = myOrb.to ?? s.who(myOrb.tgt), dx = B.x - A.x, dz = B.z - A.z, u = Math.max(0.25, Math.min(0.7, ((p.x - A.x) * dx + (p.z - A.z) * dz) / (dx * dx + dz * dz || 1))); g = { x: A.x + dx * u, z: A.z + dz * u }; }   // 내가 막을 번개 구체: 화살표 위
+      else if (bolt && !(bolt.trackUntil <= t)) g = apart(bolt.gap + 1.5);
+      else if (alone) g = apart(alone.r + 1.5);
+      else if (aw && me && t >= aw.castEnd - 1) { const o = s.sigils(other)[0]; if (o) { const q = s.who(o.who); g = dist(q, p) > 3 ? q : { x: p.x, z: p.z }; } }   // 각성: 상대 인장에게 붙는다
+      else if (myCore) { const c = myCore, l = dist(c, s.boss) || 1, q = { x: c.x + (c.x - s.boss.x) / l * 1.2, z: c.z + (c.z - s.boss.z) / l * 1.2 }; g = dist(q, p) > 1.8 ? q : { x: p.x, z: p.z }; }   // 코어 바로 밑, 보스 반대쪽
+      else if (D.collapse) g = { x: p.x * 0.4, z: p.z * 0.4 };
+      else if (nextMine) { const a = nextMine.ang * Math.PI / 180, r0 = (nextMine.r ?? 16) - 2; g = { x: Math.cos(a) * r0, z: Math.sin(a) * r0 }; }   // 곧 나올 내 코어 쪽으로 미리
+      else if (D.cores.length) { const c = D.cores[0], l = dist(c, p); g = l > 21 ? { x: c.x + (p.x - c.x) / l * 18, z: c.z + (p.z - c.z) / l * 18 } : { x: p.x, z: p.z }; }   // 사거리 안에서 멈춰 쏜다
+      if (!g && D.tor.length) { const l = Math.hypot(p.x, p.z) || 1, k = Math.min(1, (swSoon ? 1.5 : 4) / l); g = { x: p.x * k, z: p.z * k }; }   // 회오리 동안은 가운데 가까이
+      if (!g && role !== 'tank') { const f = s.formFace ?? s.bossFace, b = s.formAnchor ?? s.boss, k = Math.min(11, R - 4); g = { x: b.x - Math.cos(f) * k, z: b.z - Math.sin(f) * k }; }
+      const aiming = aw && me, swLat = swoop ? latOf(p) : -99;
+      // 피할 때는 회오리를 비켜 가는 격자 길(0.75m)로 가장 가까운 안전한 칸으로
+      const fleePath = () => { const C = 0.75, H = Math.ceil(R / C) + 1, N = 2 * H + 1, par = new Int32Array(N * N).fill(-2), Q = [], key = (i, j) => i * N + j, at = k => ({ x: (Math.floor(k / N) - H) * C, z: (k % N - H) * C });
+        const i0 = Math.round(p.x / C) + H, j0 = Math.round(p.z / C) + H; if (i0 < 0 || j0 < 0 || i0 >= N || j0 >= N) return null; par[key(i0, j0)] = -1; Q.push(key(i0, j0));
+        for (let h = 0; h < Q.length; h++) { const k = Q[h], q = at(k); if (h > 0 && !badM(q)) { const path = []; for (let c = k; c >= 0; c = par[c]) path.unshift(at(c)); return path; }
+          const i = Math.floor(k / N), j = k % N;
+          for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= N || b >= N) continue; const kk = key(a, b); if (par[kk] !== -2) continue; const qq = at(kk); if (Math.hypot(qq.x, qq.z) > R - 1 || D.tor.some(o => dist(o, qq) <= o.r + 0.9)) continue; par[kk] = k; Q.push(kk); } }
+        return null; };
+      if (!aiming && swLat > -1.2) { const { rt } = s.swoopAxes(swoop), k = swLat + 3; let q = { x: p.x - rt.x * swoop.side * k, z: p.z - rt.z * swoop.side * k }; const r = Math.hypot(q.x, q.z), m = R - 2.5; if (r > m) q = { x: q.x * m / r, z: q.z * m / r }; g = q; }   // 날개 장판: 반대쪽 절반으로 곧장
+      else if (!aiming && bad(p)) { const path = fleePath(); if (path) g = path[Math.min(path.length - 1, 3)];
+        else if ((s.combat.ch.dodge?.n ?? 0) > 0 && D.tor.length) { let vx = -p.x * 0.02, vz = -p.z * 0.02; for (const o of D.tor) { const l = dist(o, p) || 1; if (l < 9) { vx += (p.x - o.x) / l / l; vz += (p.z - o.z) / l / l; } } const l = Math.hypot(vx, vz) || 1; trapped = { mx: vx / l, mz: vz / l, dash: true }; } }   // 회오리에 둘러싸이면 무적 회피로
+      else if (g && !aiming && bad(g)) { let best = null; for (const r of [1, 2, 3, 4.5, 6, 8, 10, 13]) for (let k = 0; k < 24; k++) { const q = { x: g.x + Math.cos(k * Math.PI / 12) * r, z: g.z + Math.sin(k * Math.PI / 12) * r }; if (!bad(q) && (!best || dist(q, p) + r < best.c)) best = { ...q, c: dist(q, p) + r }; } g = best; }
+      let inp = trapped ?? { mx: 0, mz: 0 };
+      if (g && (dist(g, p) > 0.4 || (!aiming && bad(p)))) { const l = dist(g, p), a0 = Math.atan2(g.z - p.z, g.x - p.x), torNear = q => D.tor.some(o => dist(o, q) <= o.r + 1.4);
+        const dirs = [0, 0.35, -0.35, 0.7, -0.7, 1.1, -1.1, 1.6, -1.6, 2.2, -2.2, 2.8, -2.8].map(da => ({ a: a0 + da, q: { x: p.x + Math.cos(a0 + da) * Math.min(1.2, l), z: p.z + Math.sin(a0 + da) * Math.min(1.2, l) } }));
+        const cand = aiming || !swoop ? dirs : swLat > -1.2 ? dirs.filter(o => latOf(o.q) <= swLat + 0.05) : dirs.filter(o => latOf(o.q) < -0.3);   // 날개 장판 동안 빛난 쪽으로 되돌아가지 않는다
+        const pick = cand.find(o => aiming ? !torNear(o.q) : !bad(o.q)) ?? (bad(p) ? cand.find(o => !torNear(o.q)) : null) ?? (aiming ? dirs[0] : null);
+        if (pick) inp = { mx: Math.cos(pick.a), mz: Math.sin(pick.a) }; }
+      // 날개 장판이 곧 지나가는데 빛난 쪽이면 반대쪽으로 회피 — 무적 동안 회오리를 지나가므로 내릴 자리만 비어 있으면 된다
+      if (swoop && swLat > -1.2 && t >= swoop.go - 1.2 && (s.combat.ch.dodge?.n ?? 0) > 0 && !s.combat.act) { const { rt } = s.swoopAxes(swoop), a0 = Math.atan2(-rt.z * swoop.side, -rt.x * swoop.side);
+        const a = [0, 0.4, -0.4, 0.8, -0.8, 1.1, -1.1].map(da => a0 + da).find(a => { const q = { x: p.x + Math.cos(a) * 5, z: p.z + Math.sin(a) * 5 }; return Math.hypot(q.x, q.z) < R - 1.5 && !D.tor.some(o => dist(o, q) <= o.r + 1.2) && latOf(q) < swLat - 2; });
+        if (a != null) inp = { mx: Math.cos(a), mz: Math.sin(a), dash: true }; }
+      // 조준: 파티 딜만으로 못 깨는 코어 가운데 먼저 닿을 것 → 내 코어 → 보스. 멈춰 있을 때만 공격하고, 한가하면 스킬
+      const needy = D.cores.filter(c => c.hp - c.pdps * (c.hitAt - t) > -0.3 && dist(c, p) <= 24).sort((a, b) => a.hitAt - b.hitAt)[0], tgt = needy ?? myCore ?? s.boss, al = dist(tgt, p) || 1;
+      inp.aim = { x: (tgt.x - p.x) / al, z: (tgt.z - p.z) / al };
+      if (!inp.mx && !inp.mz && !D.tor.some(o => dist(o, p) <= o.r + 5) && !(swoop && t >= swoop.go - 0.5)) { inp.atk = true;
+        const soon = s.pending.some(e => e.t - t < 3 && ['edgeFire', 'footBolt', 'scatter', 'repulse', 'swoop', 'collapse', 'buster', 'float', 'orbs'].includes(e.type));
+        if (!bad(p) && !soon && !s.tele.some(x => x.hitAt - t < 3.5 && x.kind !== 'dcMark') && !swoop && !D.collapse && !FL && !aiming && !D.tor.length && !(me && s.sigils(other).some(o => dist(s.who(o.who), p) < CR + 5)) && !(myCore && dist(myCore, p) > 4.5)) inp.skill = SK.find(id => s.combat.ready(id)); }
+      inp.interact = interact;
+      s.step(0.05, inp);
+    }
+    return s;
+  };
+  const SEEDS = [2, 4, 5, 6, 7];
+  for (const [role, sigil, variant] of [['dps', 'thunder', null], ['heal', 'thunder', null], ['tank', 'thunder', null], ['dps', 'wind', null], ['dps', 'none', null], ['dps', 'thunder', 'fast'], ['dps', 'thunder', 'master']]) {
+    for (const seed of SEEDS) {
+      const s = solve({ role, sigil, variant, seed }), bad = s.log.filter(r => !r.ok), nm = `dragonclaw-master 모범(${role}, &sigil=${sigil}${variant ? ', &m=' + variant : ''}, seed ${seed})`;
+      if (bad.length) console.log('FAIL', nm, bad.map(r => `${r.t} ${r.name}: ${r.msg}`));
+      assert.equal(s.score().ok, s.score().total, nm);
+      if (sigil === 'thunder' && !variant) assert.ok(s.log.some(r => r.ok && r.msg.includes('번개의 인장 획득')) && s.log.some(r => r.ok && r.name.startsWith('용혼 각성') && r.msg.includes('풍뢰 합격')), `${nm}: 번개의 인장을 받아 각성을 끊어야 한다`);
+      if (seed === SEEDS[0]) console.log('PASS', nm, s.score(), '광폭화', s.rage());
+    }
+  }
+  // 시드 성공률(회오리·날개 장판 구간은 무작위라 모범 풀이도 가끔 실패한다 — 비율만 본다)
+  { let ok = 0; const N = 12, fails = []; for (let seed = 1; seed <= N; seed++) { const s = solve({ seed }); if (s.log.every(r => r.ok)) ok++; else fails.push(seed); }
+    console.log(ok >= N * 0.75 ? 'PASS' : 'FAIL', `dragonclaw-master 모범 시드 성공률 ${ok}/${N}`, fails.length ? `실패 시드 ${fails}` : ''); assert.ok(ok >= N * 0.75); }
+
+  // 새 유형 단위 시험
+  const mini = (events, extra = {}) => ({ title: 't', noCurtain: true, arena: { radius: 26 }, player: { speed: 6, start: [0, 6] }, boss: { pos: [0, 0], face: -90, height: 9, reach: 7, chase: false }, partySpots: [[0, -7], [9, 6], [-3.5, 6], [12, 4.5]], partyRoles: ['탱', '힐', '근딜', '원딜'], tankBot: 0, duration: 30, seed: 1,
+    dragon: { rageMax: 360, rageRate: 1, absorbRage: 38, collideR: 7, fall: true, vulnAnim: [], failAnim: [] }, events, ...extra });
+  const aimAt = (s, q) => { const l = Math.hypot(q.x - s.player.x, q.z - s.player.z) || 1; return { x: (q.x - s.player.x) / l, z: (q.z - s.player.z) / l }; };
+  // 코어: 조준해서 쳐 깨면 가장 가까운 나에게 인장, 못 깨면 흡수 + 광폭화 38
+  const coreEv = [{ t: 0.5, type: 'core', kind: 'thunder', name: '번개의 코어', ang: 60, r: 12, cast: 6, hp: 1.2, partyDps: 0, sigilUntil: 40 }], coreAt = { player: { speed: 6, start: [6, 8] }, partySpots: [[0, -7], [14, -6], [-14, -6], [0, -14]] };
+  let s = new Sim(mini(coreEv, coreAt), new Combat(archer)); while (s.t < 7) { const c = s.dc.cores[0]; s.step(0.05, { mx: 0, mz: 0, atk: true, aim: c ? aimAt(s, c) : { x: 0, z: -1 } }); }
+  assert.ok(s.sigilOf('me')?.kind === 'thunder' && s.log.some(r => r.ok && r.msg.includes('번개의 인장 획득')), `코어 탈취 ${JSON.stringify(s.log)}`);
+  s = new Sim(mini(coreEv, coreAt), new Combat(archer)); while (s.t < 7) s.step(0.05, { mx: 0, mz: 0, atk: true, aim: aimAt(s, s.boss) });   // 보스만 보고 치면 코어에 안 들어간다
+  assert.ok(!s.sigilOf('me') && s.log.some(r => !r.ok && r.msg.includes('광폭화 +38')) && s.rage() === Math.floor(s.t) + 38, `코어 흡수 ${s.rage()} ${JSON.stringify(s.log)}`);
+  console.log('PASS 거룡의 발톱 코어 탈취·흡수(광폭화 +38)');
+  // 인장 충돌: 평소 번개(나)·바람(탱커) 보유자가 7m 안이면 풍뢰 폭발 실패, 7m 밖이면 없음
+  const sig = s0 => { s0.dc.sig.push({ kind: 'thunder', who: 'me', until: 99 }, { kind: 'wind', who: 0, until: 99 }); return s0; };
+  s = sig(new Sim(mini([]), new Combat(archer))); while (s.t < 2) s.step(0.05, { mx: 0, mz: 0 });
+  assert.ok(!s.log.length, '13m 떨어지면 충돌 없음');
+  while (s.t < 6) s.step(0.05, s.player.z > -1 ? { mx: 0, mz: -1 } : { mx: 0, mz: 0 });
+  assert.ok(s.log.filter(r => r.name === '풍뢰 충돌' && !r.ok).length === 1, `인장 충돌 ${JSON.stringify(s.log)}`);
+  console.log('PASS 거룡의 발톱 인장 충돌 거리', s.log[0].msg);
+  // 용혼 각성: 배너 뒤 3초 안에 붙으면 취약, 아니면 스턴
+  const awEv = [{ t: 0.5, type: 'awaken', name: '용혼 각성 끊기', cast: 2, gap: 1, window: 3, stun: 6, vuln: 11 }];
+  s = sig(new Sim(mini(awEv), new Combat(archer))); while (s.t < 7) { const tk = s.bots[0]; s.step(0.05, s.t > 2.5 && Math.hypot(tk.x - s.player.x, tk.z - s.player.z) > 3 ? { mx: tk.x - s.player.x, mz: tk.z - s.player.z } : { mx: 0, mz: 0 }); }
+  assert.ok(s.log.some(r => r.ok && r.msg.includes('풍뢰 합격')) && !s.sigilOf('me') && s.bossPose && s.dc.vulnUntil > s.t && !s.log.some(r => r.name === '풍뢰 충돌'), `각성 끊기 성공 ${JSON.stringify(s.log)}`);
+  s = sig(new Sim(mini(awEv), new Combat(archer))); while (s.t < 7.5) s.step(0.05, { mx: 0, mz: 0 });
+  assert.ok(s.log.some(r => !r.ok && r.name.startsWith('용혼 각성') && r.msg.includes('스턴')) && s.freezeUntil > s.t, `각성 끊기 실패 ${JSON.stringify(s.log)}`);
+  console.log('PASS 거룡의 발톱 각성 끊기 성공·실패');
+  // 월드 붕괴: 끝나는 순간 반경 18m 밖이면 추락, 뒤로는 반경 18m
+  s = new Sim(mini([{ t: 0.5, type: 'collapse', name: 'World Collapse', dur: 2, to: 18 }], { player: { speed: 6, start: [0, 22] } })); while (s.t < 3) s.step(0.05, { mx: 0, mz: 0 });
+  assert.ok(s.data.arena.radius === 18 && s.log.some(r => !r.ok && r.name === 'World Collapse') && Math.hypot(s.player.x, s.player.z) <= 15.1, `붕괴 추락 ${JSON.stringify(s.log)}`);
+  s = new Sim(mini([{ t: 0.5, type: 'collapse', name: 'World Collapse', dur: 2, to: 18 }], { player: { speed: 6, start: [0, 10] } })); while (s.t < 3) s.step(0.05, { mx: 0, mz: 0 });
+  assert.ok(s.data.arena.radius === 18 && s.log.every(r => r.ok), '붕괴 안쪽은 성공');
+  s.reset(); assert.equal(s.data.arena.radius, 26, '다시 하면 반경이 되돌아온다');
+  console.log('PASS 거룡의 발톱 월드 붕괴 반경 18m');
+  // 날개 장판: 동쪽(az 0)에서 서쪽으로 가로지를 때 오른쪽 날개가 빛나면 진행 방향 오른쪽(북쪽 −z) 절반이 맞는다
+  const swEv = [{ t: 0.5, type: 'swoop', name: '날개 장판', az: 0, side: 1, warn: 2, dur: 2.7 }];
+  s = new Sim(mini(swEv, { player: { speed: 6, start: [0, -8] } })); while (s.t < 6) s.step(0.05, { mx: 0, mz: 0 });
+  const hitR = s.log.find(r => r.name === '날개 장판');
+  s = new Sim(mini(swEv, { player: { speed: 6, start: [0, 8] } })); while (s.t < 6) s.step(0.05, { mx: 0, mz: 0 });
+  const safeL = s.log.find(r => r.name === '날개 장판');
+  s = new Sim(mini([{ ...swEv[0], side: -1 }], { player: { speed: 6, start: [0, 8] } })); while (s.t < 6) s.step(0.05, { mx: 0, mz: 0 });
+  const hitL = s.log.find(r => r.name === '날개 장판');
+  assert.ok(!hitR.ok && hitR.msg.includes('오른쪽') && safeL.ok && !hitL.ok && hitL.msg.includes('왼쪽'), `날개 장판 좌우 ${hitR.msg} / ${safeL.msg} / ${hitL.msg}`);
+  console.log('PASS 거룡의 발톱 날개 장판 좌우 판정');
+  // 부유: 기둥에서 F → 8초 비행 → 하늘섬 착지와 함께 무대 전환(섬 중심이 원점, 반경 13m). 늦으면 뒤 기믹이 그만큼 밀린다
+  const flEv = [{ t: 0.5, type: 'float', name: 'Float', limit: 5, ride: 8, island: [0.2, -25.4], y: 80, r: 13, land: [0, 8], landAt: 8.5 }, { t: 12, type: 'castBar', name: '뒤 기믹', dur: 1 }];
+  s = new Sim(mini(flEv, { player: { speed: 6, start: [0, 1] } }), new Combat(archer)); let flew = false;
+  while (s.t < 9.6) { s.step(0.05, { mx: 0, mz: 0, interact: s.t > 1 && s.t < 1.1 }); if (s.player.y > 40) flew = true; }
+  assert.ok(flew && s.stage && s.stage.y === 80 && s.data.arena.radius === 13 && Math.abs(s.player.x) < 0.5 && Math.abs(s.player.z - 8) < 0.5 && s.player.y === 0 && s.boss.x === 0 && s.log[0].ok, `부유 무대 전환 ${JSON.stringify(s.stage)} r${s.data.arena.radius} ${JSON.stringify(s.player)}`);
+  s = new Sim(mini(flEv, { player: { speed: 6, start: [0, 1] } }), new Combat(archer)); while (s.t < 14) s.step(0.05, { mx: 0, mz: 0 });
+  assert.ok(!s.log[0].ok && s.shiftBy > 4 && s.pending.find(e => e.name === '뒤 기믹').t > 16 && s.data.arena.radius === 13, `부유 늦음 ${s.shiftBy}`);
+  console.log('PASS 거룡의 발톱 부유·무대 전환(반경 13m)·늦으면 뒤 기믹 밀림', s.shiftBy.toFixed(1));
+  // 변형: fast는 78초 뒤 곧바로 하늘섬, master는 번개의 코어 2개·번개 구체
+  const fast = load('fast'), master = load('master');
+  assert.ok(fast.duration === 149 && fast.events.some(e => e.type === 'float' && e.t === 81.6) && !fast.events.some(e => e.type === 'collapse') && master.events.filter(e => e.type === 'core' && e.kind === 'thunder' && e.t < 60).length === 2 && master.events.some(e => e.type === 'orbs'));
+  console.log('PASS 거룡의 발톱 변형(fast·master)');
 }

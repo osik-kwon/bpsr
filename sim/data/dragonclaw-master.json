@@ -1,62 +1,124 @@
 {
  "id": "dragonclaw-master",
- "title": "시즌4 마스터 던전 · 미망・거룡의 발톱 — 이그레우스",
- "notes": "시즌4 마스터 던전 「미망・거룡의 발톱」(던전 1235, 글섭 Illusion Shroud - Dragon Claw Valley) 막보스. 보스 이름은 플레이 영상의 체력 바(Igoreus)로 확인했다. 판정 크기는 한섭 클라 스킬 데이터다. 설명이 있는 공략을 찾지 못해 기믹의 뜻은 스킬 이름으로 짐작했고, 패턴 순서·시각·자리는 전부 추정이다. 핵 처치는 보여 주기만 하고, 전투장 배경 모델은 없다",
+ "title": "시즌4 던전 · 미망・거룡의 발톱(하드) — 이그레우스",
+ "introNotes": true,
+ "notes": "미망・거룡의 발톱 막보스 이그레우스(약 250초). 시각은 시즌4 영상 4편(Layla 하드·마스터 5, takumi 탱커 하드, 원거리 하드)을 초 단위로 맞췄고, 판정 크기·동작·이펙트·화면 문구는 한섭 클라 데이터(1.0.46215)에서 읽은 값입니다. 68초까지는 하드 3편과 마스터 5가 초 단위로 같습니다. 하드에서 딜이 세면 보스가 78초 뒤 곧바로 하늘섬으로 도망가 그 사이 기믹(각성 끊기·보호막·붕괴·회오리)이 안 나옵니다. 기본은 모든 기믹이 한 번씩 나오는 전체 순서(마스터 5 영상의 시각)이고, 주소에 &m=fast를 붙이면 하드 빠른 진행(78초 뒤 하늘섬), &m=master는 마스터 추정판(번개의 코어 2개·번개 구체 막기·바람 코어 폭발)입니다.\n핵심: ① 바람(15.5초)·번개(41초) 코어는 보스에게 날아가기 전에 깨야 합니다. 코어를 화면 정면에 두고(보스보다 코어 쪽으로 조준) 쳐야 내 딜이 코어에 들어가고, 깨지는 순간 코어에서 가장 가까운 사람이 인장을 받습니다. 기본(&sigil=thunder)은 번개의 코어를 내가 받고(코어 바로 밑 빨간 원에 서 있기), 바람의 코어는 탱커가 받습니다. ② 바람·번개 인장 보유자끼리 7m 안으로 붙으면 풍뢰 폭발입니다. 번개 인장을 든 나는 보스 머리(탱커) 쪽으로 가지 않습니다. ③ 용혼 각성 시전(9.5초)이 끝나고 각성 배너가 뜨면 3초 안에 두 인장 보유자가 붙어 풍뢰 합격 → 보스 취약. 못 하면 전원 스턴. ④ 뇌정 폭풍 보호막은 28초 안에 파티 딜로 깨야 합니다(가만히 있으면 못 깸). ⑤ 월드 붕괴 막대가 차면 반경 18m 밖은 떨어집니다. ⑥ 보스가 떠 있는 31초 동안 회오리를 피하고, 날개 장판은 빛나는 날개 쪽 절반이 맞으니 반대쪽 절반으로. ⑦ 보스가 도망가면 가운데 바람 기둥에서 F로 부유해 하늘섬으로(늦으면 뒤 기믹이 그만큼 밀림). 하늘섬(반경 13m) 밖은 추락입니다. ⑧ 발밑 낙뢰는 서로 6m 이상 떨어지고, 척력 꼬리치기(보스 중심 18m)는 보스 가까이 서 있다가 밀려도 불길 고리에 닿지 않게 하거나 원 밖·회피로.\n정답 자리는 기본으로 표시하지 않습니다. 판정 기록에 왜 성공·실패했는지 나옵니다. &hint=1은 정답 자리를 초록으로 보여 주는 연습 모드, &sigil=thunder|wind|none은 내가 받을 인장(none이면 파티원끼리 처리하고 나는 구경), &seed=는 무작위 자리(가시·회오리·날개 방위) 고정입니다.\n확인한 것: 기믹 순서와 시각(영상), 화면 문구(클라 한국어 원문), 판정 크기(척력 18m·낙뢰 3m·환류 폭풍 5m·낙석 5m·날개 장판 25×12.5m·탱버 표식), 1페이즈 반경 26m → 붕괴 뒤 18m·하늘섬 반경 13m·바람 기둥 자리(클라 실측), 광폭화 1초 +1·흡수 +38(영상), 보스·코어·인장의 생김새(영상), 보스 동작 클립 이름(클라).\n추정: 코어 체력·파티 딜·코어가 보스에 닿는 시간, 탈취 규칙(깨지는 순간 가장 가까운 사람), 인장 충돌 거리 7m(마스터 바람 코어 폭발 반경에서)와 평소 충돌 때 피해만 있다는 것, 각성 배너 뒤 3초 창, 스턴 6초(클라 13초를 줄임), 보호막 체력·28초 제한, 불길 고리의 폭과 닿으면 실패라는 것, 척력 밀림 8m, 회오리 개수·속도·밀림, 날개 장판 3회의 시각과 진행 경로(가운데를 지나는 직선), 2페이즈 코어 2개의 순서·시각, 바람 인장은 탱커가 받는다는 것(영상 정황).\n실제와 다르게 줄인 것: 보스 평타·숨결 등 탱커만 맞는 공격은 판정 없음, 강풍(밀어내는 바람)·각성 전 회오리 기둥·분홍 초승달·2회차 이탈은 빠짐, 파티원은 정해진 규칙으로만 움직이고 넉백을 받지 않음, 보스 체력은 없음(광폭화만 셈), 바람 영혼·원석 기믹은 이번 시즌 영상에서 안 나와 뺌.",
  "noCurtain": true,
+ "teleStyle": "ingame",
+ "botsMove": true,
+ "botsAvoidHazards": true,
+ "dragon": {
+  "rageMax": 360,
+  "rageRate": 1,
+  "absorbRage": 38,
+  "collideR": 7,
+  "domeR": 2.8,
+  "fall": true,
+  "vulnAnim": [
+   "as_mon_dragon_down",
+   {
+    "clip": "as_mon_dragon_stiffair_deathloop_d",
+    "dur": 7
+   },
+   "as_mon_dragon_stiffair_downstand_d"
+  ],
+  "failAnim": [
+   "as_mon_dragon_atk_roar"
+  ],
+  "src": "video(layla-m5 Berserk 1초 +1, 3:27 +38 / layla-hard 117→155) + table(client.md 2-1 문구, 995181·995182 인장 버프, 995179 각성 성공 시 전원 스턴 13초, 140170 마스터 바람 코어 폭발 r7, 140199 down·stiffair_downstand_d) + estimate(collideR 7 = 폭발 반경, 스턴 6초로 줄임, 취약 11초는 layla-m5 3:53~4:04)"
+ },
  "arena": {
-  "radius": 28,
-  "src": "estimate(반경 28m). 씬 scenes/dng_main_1201_dragonscar, 보스 배치 (425, 300, 455) — 지형(terrain) 씬이라 전투장 모델을 뽑지 못했다"
+  "radius": 26,
+  "model": "arena_dragonclaw.glb",
+  "edge": "arena_dragonclaw_edge.glb",
+  "p2": "arena_dragonclaw_p2.glb",
+  "sky": {
+   "bg": "#7aa3a3",
+   "fog": "#3f5a5e",
+   "hemi": "#bfe0dd",
+   "ground": "#3d5257",
+   "hemiI": 0.95,
+   "sun": "#d9f3ee",
+   "sunI": 0.8,
+   "sunDir": [
+    -0.358,
+    0.872,
+    0.335
+   ],
+   "image": "sky_dragonclaw.jpg",
+   "fogNear": 70,
+   "fogFar": 520,
+   "bgI": 0.5,
+   "src": "table(arena.md 5절: 주광 (1.0,0.964,0.762)×3.5·방향 (0.358,−0.872,−0.335), 환경광 위 (0.875,0.953,1.0)·아래 (0.315,0.397,0.42), 환경 기록 0번 거리 안개 50~2050) + estimate(주광 3.5는 바닥이 타 보여 1.2로 낮춤, 안개 색·거리는 수평선 청록에 맞춰 고름 — 화면에서 조정) + estimate(영상은 처음부터 짙은 청록 폭풍 분위기라 주광·환경광을 낮추고 안개를 청록으로 맞춤)"
+  },
+  "src": "table(arena.md 3절 실측: 정적 바닥+바깥 고리 가장자리 중앙 26m(23~32m), 붕괴 뒤 18m(17~19.5m), 4절 하늘섬 A (0.2, −25.4) 반경 13.2m 높이 +80m, 바람 기둥 (0, −1, 0))"
  },
  "player": {
-  "speed": 6.0,
+  "speed": 6,
   "dashDist": 8,
   "dashCd": 3,
   "dashIframe": 0.4,
   "start": [
    0,
-   14
+   12
   ],
-  "src": "레이드 시나리오와 같은 값"
+  "src": "다른 시나리오와 같은 값, 시작은 보스 남쪽 12m(ranged.md 원거리는 보스 남쪽 8~15m)"
  },
  "boss": {
   "pos": [
    0,
    0
   ],
-  "height": 6,
+  "face": -90,
+  "height": 9,
   "scale": 1.2,
-  "model": "boss_dragonwind.glb",
-  "chase": false,
-  "src": "table(몬스터 1399 风龙boss用, 프리팹 ch_mon_dragon-wind_01, 모델 배율 1.2)",
+  "model": "boss_dragonwind2.glb",
+  "reach": 7,
+  "speed": 5,
+  "turn": 120,
+  "followAggro": true,
   "anims": {
-   "idle": "as_mon_dragon_fidle",
+   "idle": "as_mon_dragon_idle",
    "walk": "as_mon_dragon_walk",
-   "bite": "as_mon_dragon_atk_biteattack",
-   "tail": "as_mon_dragon_atk_tailblowback",
-   "roar": "as_mon_dragon_atk_roar",
-   "thunder": "as_mon_dragon_atk_ragethunder",
-   "split": "as_mon_dragon_atk_splitthunder_start",
-   "fly": "as_mon_dragon_atk_halfflycharge",
-   "summon": "as_mon_dragon_atk_summon"
+   "air": "as_mon_dragon_atk_hover01"
   },
-  "animSrc": "클립은 클라 실측(드래곤 공용 동작), 기믹과의 대응은 이름으로 맞춘 추정"
+  "auto": {
+   "clips": [
+    "as_mon_dragon_atk_blowattack1",
+    "as_mon_dragon_atk_biteattack",
+    "as_mon_dragon_atk_blowattack2"
+   ],
+   "every": 4.4
+  },
+  "flatRoot": {
+   "Root_J": ".",
+   "Hip_J": "takeoff|fly_jump$|thunderstorm|halfflycharge_end|flyglide_attack$|jumpsmash_overdrive"
+  },
+  "src": "table(client.md 6절: 몬스터 1399 모델 1401 배율 1.2, 걷기 7m/s, 클립 82개 / 140101 발톱 2연타 blowattack1·2, 140104 앞 물기 biteattack) + video(takumi 3절: 머리 높이 탱커 키 4~5배, 탱커 바로 앞에 붙어 제자리) + estimate(근접 거리 7m·걷기 5m/s·회전 120°/s, 클립의 뿌리 이동은 연습기가 따로 주므로 지움)",
+  "tint": {
+   "map": "#7f9a9c",
+   "nomap": "#2f4348",
+   "glow": "#0c3a3a",
+   "glowI": 0.6,
+   "src": "estimate(영상의 짙은 청록·검은 몸에 맞춘 색. 보스 텍스처가 256px이고 일부 재질은 텍스처가 없어 그대로면 허옇게 보임)"
+  }
  },
  "partySpots": [
   [
    0,
-   -8
+   -7
   ],
   [
-   7,
-   12
+   9,
+   6
   ],
   [
-   -7,
-   12
+   -3.5,
+   6
   ],
   [
-   4,
-   9
+   12,
+   4.5
   ]
  ],
  "partyRoles": {
@@ -80,424 +142,1338 @@
   ]
  },
  "tankBot": 0,
- "partySrc": "5인 파티. 파티원은 고정 자리 표식",
- "events": [
-  {
-   "t": 6,
-   "type": "scarHit",
-   "name": "할퀴기 2연(보스 앞 — 탱커만)",
-   "spots": [
+ "partySrc": "5인 파티. 탱커가 보스를 북쪽(−z)을 보게 잡고, 근딜은 보스 뒤·옆, 원딜·힐은 남쪽 멀찍이(ranged.md Shiikuro 도해). 파티원은 역할별 대형으로 보스를 따라 움직이고 예고 장판·회오리를 피한다",
+ "duration": 250,
+ "fxBase": "./assets/fx-dragonclaw/",
+ "fx": {
+  "footBolt": {
+   "hit": [
+    "dragonwind_blowaround_luolei_wanzheng",
+    "thunder_debuff_chufa"
+   ]
+  },
+  "repulse": {
+   "cast": [
     {
-     "shape": "sector",
-     "x": 0,
-     "z": 0,
-     "r": 9,
-     "dir": 1.5707963267948966,
-     "half": 1.0471975511965976
+     "name": "dragonwind_leiji_jiguang_xuli_start",
+     "at": "boss"
     }
    ],
-   "cast": 1.5,
-   "scar": [],
-   "want": {
-    "tank": "in",
-    "heal": "out",
-    "dps": "out"
+   "hit": [
+    {
+     "name": "dragonwind_leiji_baozha",
+     "fit": true,
+     "baseR": 10
+    },
+    {
+     "name": "dragonwind_nulei_dm",
+     "fit": true,
+     "baseR": 13.6
+    }
+   ]
+  },
+  "crystal": {
+   "hit": [
+    {
+     "name": "common_zadi_wind",
+     "fit": true,
+     "baseR": 11.6
+    },
+    "dragonwind_atk_smashdown"
+   ]
+  },
+  "windblade": {
+   "cast": [
+    "dragonwind_wind_fengchang"
+   ],
+   "hit": [
+    {
+     "name": "dragonwind_wind_fengchang_boom",
+     "fit": true,
+     "baseR": 23.8
+    }
+   ]
+  },
+  "buster": {
+   "cast": [
+    "common_ui_shuaijian_zhen",
+    "common_ui_zhisi_up"
+   ],
+   "hit": [
+    "dragonwind_atk_biteattack_hit",
+    {
+     "name": "dragonwind_thunder_aoe",
+     "fit": true,
+     "baseR": 12.3
+    }
+   ]
+  },
+  "coreBurst": {
+   "hit": [
+    {
+     "name": "dragonwind_kuangfeng_baozha",
+     "fit": true,
+     "baseR": 7.2
+    },
+    "common_dunqi_hit_wind"
+   ]
+  }
+ },
+ "dragonFx": {
+  "fire": {
+   "name": "ch_mon_dragon_01_cfg_ep_loc_tail_1_j_point",
+   "scale": 1.6,
+   "step": 4,
+   "y": 0.6
+  },
+  "coreWind": [
+   {
+    "name": "scene_wind_lei_hexin",
+    "scale": 0.22
    },
-   "rel": true,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140101 爪击二连 + estimate(모양)",
-   "anim": "bite"
-  },
+   {
+    "name": "scene_wind_centre_fenwei",
+    "scale": 1
+   }
+  ],
+  "coreThunder": [
+   {
+    "name": "scene_dragonscar_core_lei",
+    "scale": 0.45
+   }
+  ],
+  "breakWind": [
+   {
+    "name": "scene_wind_hexin_boom",
+    "scale": 0.3
+   }
+  ],
+  "breakThunder": [
+   {
+    "name": "scene_dragonscar_core_lei_boom",
+    "scale": 0.3
+   }
+  ],
+  "absorbWind": [
+   {
+    "name": "common_absorb_white_01",
+    "scale": 0.4
+   }
+  ],
+  "absorbThunder": [
+   {
+    "name": "common_absorb_thunder_01",
+    "scale": 0.6
+   }
+  ],
+  "clash": [
+   {
+    "name": "dragonwind_atk_dragoncore_lei_end",
+    "scale": 0.3
+   },
+   {
+    "name": "scene_dragonscar_core_lei_boom",
+    "scale": 0.35
+   }
+  ],
+  "shieldOn": [
+   {
+    "name": "dragonwind_thunder_aoe_ring",
+    "scale": 0.8
+   }
+  ],
+  "shield": [
+   {
+    "name": "thunderoger_spawnshield_02_03",
+    "scale": 6,
+    "y": 0.5
+   }
+  ],
+  "purple": [
+   {
+    "name": "dragonwind_hedan_dimian",
+    "scale": 1
+   }
+  ],
+  "collapse": [
+   {
+    "name": "dragonwind_atk_flyglide_attack_neiquan",
+    "scale": 0.76
+   }
+  ],
+  "debris": [
+   {
+    "name": "scene_wind_centre_burst",
+    "scale": 0.4
+   }
+  ],
+  "wing": [
+   {
+    "name": "dragonwind_chibang_xuli",
+    "scale": 1
+   }
+  ],
+  "sweep": [
+   {
+    "name": "dragonwind_chibang_gua",
+    "scale": 1
+   },
+   {
+    "name": "dragonwind_chibang_dm",
+    "scale": 1
+   }
+  ],
+  "pillar": [
+   {
+    "name": "scene_wind_centre",
+    "scale": 3
+   }
+  ],
+  "orbHit": [
+   {
+    "name": "common_gunfire_lightning_end",
+    "scale": 1
+   }
+  ],
+  "src": "table(client.md 2-2·2-3·3절 스킬·버프별 이펙트, 7-2절 반경 → 배율) + estimate(불길 고리는 대응 이펙트를 못 찾아 주황 불씨 이펙트를 둘레에 4m마다 + 도형 벽, 배율은 판정 크기에 맞춤)"
+ },
+ "events": [
   {
-   "t": 12,
-   "type": "rects",
-   "name": "뇌운 1타(전투장 한쪽 사분면)",
-   "rects": [
-    [
-     -12.5,
-     12.5,
-     25,
-     25
-    ]
+   "t": 0,
+   "type": "bossAct",
+   "name": "전투 시작 포효",
+   "anim": [
+    "as_mon_dragon_order"
    ],
-   "cast": 3,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140152 雷云 직사각형 25m×25m, 중심 (-12.5, 12.5), 타격 3.0초",
-   "fx": "cloud",
-   "anim": "thunder"
-  },
-  {
-   "t": 13.5,
-   "type": "rects",
-   "name": "뇌운 2타(반대쪽 사분면)",
-   "rects": [
-    [
-     12.5,
-     12.5,
-     25,
-     25
-    ]
+   "hold": 2.9,
+   "fxList": [
+    {
+     "name": "dragonwind_hou_2",
+     "at": "boss"
+    }
    ],
-   "cast": 3,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140161 雷云（反） 중심 (12.5, 12.5), 타격 3.07초 + estimate(1타와의 간격)",
-   "fx": "cloud"
+   "src": "video(layla-m5 2:30.5 체력바, takumi 2:20) + table(140138 巨龙进战怒吼 order, hou_2)"
   },
   {
-   "t": 22,
-   "type": "puddle",
-   "name": "낙석(내 자리 원)",
-   "r": 5,
+   "t": 4.5,
+   "type": "edgeFire",
+   "name": "가장자리 불길 고리",
+   "dur": 14,
+   "width": 5,
+   "src": "video(layla-m5 2:35~2:49, layla-hard 2:48~3:01 둘레 주황·빨강 불길 띠) + estimate(폭 5m, 닿으면 실패 — 맞는 장면은 못 봄)"
+  },
+  {
+   "t": 11.5,
+   "type": "repulse",
+   "name": "척력 꼬리치기(보스 중심 18m — 밀려도 불길에 안 닿게)",
+   "r": 18,
    "cast": 2,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140154 落石 원 반경 5m, 타격 1.55초",
-   "fx": "rock"
-  },
-  {
-   "t": 30,
-   "type": "knock",
-   "name": "척력 꼬리치기(18m 안이면 밀려남 — 멀리 있거나 보스에 붙어 버티기)",
-   "at": [
-    0,
-    0
+   "push": 8,
+   "fx": "repulse",
+   "anim": [
+    "as_mon_dragon_atk_tailbolwwide_startex",
+    "as_mon_dragon_atk_tailbolwwide",
+    "as_mon_dragon_atk_tailbolwwide_end"
    ],
-   "range": 18,
-   "push": 12,
-   "cast": 2.5,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140192 s4斥力甩尾 원 반경 18m + estimate(넉백 12m·예고 2.5초)",
-   "fx": "tail",
-   "anim": "tail"
+   "hold": 4,
+   "src": "video(layla-m5 2:43 보스 중심 빨간 원 → 2:44 보라 폭발) + table(140192 s4斥力甩尾 원 r18 t0.20, tailbolwwide 클립, leiji_baozha) + estimate(예고 2초, 밀림 8m)"
   },
   {
-   "t": 38,
-   "type": "puddle",
-   "name": "전체 낙뢰 1/3(내 자리 원)",
-   "r": 3,
-   "cast": 1.6,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140195 s4全体落雷 · 140169 원 반경 3m, 타격 0.97초 + estimate(3번·예고 1.6초)",
-   "fx": "bolt",
-   "anim": "thunder"
-  },
-  {
-   "t": 40,
-   "type": "puddle",
-   "name": "전체 낙뢰 2/3(내 자리 원)",
-   "r": 3,
-   "cast": 1.6,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140195 s4全体落雷 · 140169 원 반경 3m, 타격 0.97초 + estimate(3번·예고 1.6초)",
-   "fx": "bolt"
-  },
-  {
-   "t": 42,
-   "type": "puddle",
-   "name": "전체 낙뢰 3/3(내 자리 원)",
-   "r": 3,
-   "cast": 1.6,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140195 s4全体落雷 · 140169 원 반경 3m, 타격 0.97초 + estimate(3번·예고 1.6초)",
-   "fx": "bolt"
-  },
-  {
-   "t": 48,
-   "type": "intercept",
-   "name": "뇌구(보스에게 날아가는 구슬 — 몸으로 막기)",
-   "from": [
-    0,
-    26
-   ],
-   "to": [
-    0,
-    3
-   ],
-   "dur": 6,
-   "r": 2.2,
-   "want": {
-    "tank": "in",
-    "heal": "in",
-    "dps": "in"
+   "t": 15.5,
+   "id": "coreW1",
+   "type": "core",
+   "kind": "wind",
+   "name": "바람의 코어",
+   "ang": -55,
+   "r": 13,
+   "cast": 7,
+   "hp": 4,
+   "partyDps": 0.3,
+   "sigilUntil": 84,
+   "banner": {
+    "text": "바람의 코어를 파괴하여 이그레우스의 에너지 흡수를 저지하세요!",
+    "dur": 5.5
    },
-   "okMsg": "뇌구를 막음",
-   "failMsg": "뇌구가 보스에 닿음",
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140193 s4阻挡雷球 + estimate(길·속도·누가 막는지)"
+   "anim": [
+    "as_mon_dragon_atk_fly_start",
+    {
+     "clip": "as_mon_dragon_atk_fly_loop",
+     "dur": 1.2
+    },
+    "as_mon_dragon_atk_fly_end"
+   ],
+   "hold": 7,
+   "fxList": [
+    {
+     "name": "dragonwind_windpai",
+     "at": "boss"
+    },
+    {
+     "name": "scene_wind_centre_burst",
+     "at": "boss",
+     "t": 0.5,
+     "opt": {
+      "scale": 0.5
+     }
+    }
+   ],
+   "src": "video(layla-m5 2:46~2:53 탱커 쪽에서 나온 흰 유리 구슬, takumi 2:35 문구·2:42 탱커가 Wind Sigil, 하드 3편·m5 모두 15.5초) + table(140198 s4召唤风核 fly_start·loop·end, 1718577862 문구) + estimate(자리 −55° 13m, 체력 4·파티 딜 0.3/초 = 내가 조준해 쳐야 7초 안에 깨짐)"
   },
   {
-   "t": 48,
-   "type": "intercept",
-   "name": "풍구(파티원이 막음)",
-   "from": [
-    -22,
-    -14
-   ],
-   "to": [
-    -3,
-    -2
-   ],
-   "dur": 6,
-   "r": 2.2,
-   "want": {},
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140194 s4阻挡风球 + estimate"
+   "t": 15.5,
+   "type": "bossFly",
+   "y": 4,
+   "dur": 2,
+   "src": "video(takumi 2:37~2:38 보스 발이 탱커 머리 위 — 핵 시전 동안 짧게 뜸) + estimate(높이 4m)"
   },
   {
-   "t": 60,
-   "type": "aoe",
-   "name": "열뢰(번개 원 여러 개 — 세 번 터짐)",
-   "spots": [
-    [
-     8,
-     10,
-     5
-    ],
-    [
-     -8,
-     10,
-     5
-    ],
-    [
-     0,
-     18,
-     5
-    ],
-    [
-     12,
-     -4,
-     5
-    ],
-    [
-     -12,
-     -4,
-     5
-    ]
-   ],
-   "cast": 2.5,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140131 裂雷 · 140157 원 3m → 140158 폭발 원 5m ×3 + estimate(자리)",
-   "fx": "bolt",
-   "anim": "split"
+   "t": 20,
+   "type": "bossFly",
+   "y": 0,
+   "dur": 2,
+   "src": "video(takumi 2:41~2:43 제자리 착지)"
   },
   {
-   "t": 70,
-   "type": "puddle",
-   "name": "환류 폭풍(내 자리 원)",
+   "t": 26.5,
+   "type": "scatter",
+   "name": "검은 수정 가시(원 5m 여러 개)",
+   "n": 6,
+   "r": 5,
+   "cast": 1.5,
+   "rMin": 6,
+   "rMax": 17,
+   "onPeople": 1,
+   "fx": "crystal",
+   "anim": [
+    "as_mon_dragon_atk_smashdown_new"
+   ],
+   "hold": 4.6,
+   "src": "video(layla-m5 2:57 보스 주위 바닥에서 검은 수정 가시) + table(140154 落石 원 r5 t1.55) + estimate(개수·자리 무작위, 1개는 누군가의 발밑)"
+  },
+  {
+   "t": 31.5,
+   "type": "footBolt",
+   "name": "발밑 낙뢰(서로 6m 이상)",
+   "r": 3,
+   "cast": 3,
+   "lock": 0.3,
+   "gap": 6,
+   "anim": [
+    "as_mon_dragon_atk_roar"
+   ],
+   "hold": 4,
+   "fxList": [
+    {
+     "name": "dragonwind_leiji_shifa",
+     "at": "boss"
+    }
+   ],
+   "src": "video(layla-m5 3:02 사람마다 발밑 빨간 원 → 3:04~3:05 보라 번개, layla-hard 3:18~3:21, ranged 2:11→2:13) + table(140195 s4全体落雷 roar, 가상체 140169 원 r3 t0.97) + estimate(터지기 0.3초 전 고정)"
+  },
+  {
+   "t": 37.5,
+   "type": "scatter",
+   "name": "바람 칼날·회오리(환류 폭풍, 원 5m)",
+   "n": 5,
    "r": 5,
    "cast": 2.5,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140141 环流风暴 · 140160 원 반경 5m, 타격 2.5초",
-   "fx": "wind"
+   "rMin": 5,
+   "rMax": 17,
+   "onPeople": 1,
+   "fx": "windblade",
+   "anim": [
+    "as_mon_dragon_atk_windbreathwide"
+   ],
+   "hold": 4.8,
+   "src": "video(layla-m5 3:08 청록 바람 칼날 휩쓸기) + table(140160 环流风暴 원 r5 t2.50, wind_fengchang_boom) + estimate(자리 무작위)"
   },
   {
-   "t": 80,
-   "type": "rects",
-   "name": "반쪽 강하(날아올라 전투장 절반을 훑음 — 반대쪽 절반으로)",
-   "rects": [
-    [
-     -14,
-     0,
-     28,
-     56
-    ]
+   "t": 39.5,
+   "id": "thunderFly",
+   "type": "bossFly",
+   "y": 12,
+   "dur": 3,
+   "hold": 16,
+   "banner": {
+    "text": "번개의 코어를 파괴하여 이그레우스의 에너지 흡수를 저지하세요!",
+    "dur": 5.5
+   },
+   "anim": [
+    "as_mon_dragon_atk_fly_start",
+    {
+     "clip": "as_mon_dragon_atk_fly_loop",
+     "dur": 2.3
+    }
    ],
-   "cast": 4,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140114 半场俯冲 + estimate(어느 절반·예고 4초)",
-   "fx": "wind",
-   "anim": "fly"
+   "fxList": [
+    {
+     "name": "dragonwind_windpai",
+     "at": "boss"
+    }
+   ],
+   "src": "video(layla-m5 3:10 문구·3:11 보스 날개 펴고 공중으로, 체력 39.5~56.5 고정 / layla-hard 3:27) + table(140197 s4召唤雷核 fly_start·loop) + estimate(높이 12m)"
   },
   {
-   "t": 92,
-   "type": "aoe",
-   "kind": "show",
-   "name": "뇌정 폭풍(전체 피해 — 힐·피해 감소)",
-   "spots": [
-    [
-     0,
-     0,
-     28
-    ]
+   "t": 39.5,
+   "id": "skyBoss",
+   "type": "sky",
+   "image": "sky_dragonclaw_boss.jpg",
+   "fog": "#3c4a4f",
+   "fogNear": 35,
+   "fogFar": 170,
+   "sun": "#a1cfd4",
+   "sunI": 1.0,
+   "hemi": "#cfe6e8",
+   "ground": "#55666a",
+   "hemiI": 1.0,
+   "dur": 2,
+   "src": "table(arena.md 5절 환경 기록 2번 boss_01: 안개 (0.043,0.071,0.078) 35~134, 주광 (0.366,0.624,0.658)×3.0) + estimate(전환 시각을 뇌핵 구간으로, 주광 세기 1.0)",
+   "bgI": 0.3
+  },
+  {
+   "t": 41,
+   "id": "coreT1",
+   "type": "core",
+   "kind": "thunder",
+   "name": "번개의 코어",
+   "ang": 105,
+   "r": 15,
+   "cast": 11,
+   "hp": 6,
+   "partyDps": 0.3,
+   "sigilUntil": 84,
+   "fxList": [
+    {
+     "name": "scene_dragonscar_core_lei_luanliu",
+     "at": [
+      0,
+      0
+     ],
+     "dur": 15,
+     "opt": {
+      "scale": 0.55
+     }
+    },
+    {
+     "name": "scene_dragonscar_core_lei_chuxian",
+     "at": [
+      -3.9,
+      14.5
+     ]
+    }
    ],
-   "cast": 3,
-   "color": "pink",
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140191 s4雷霆风暴 원 반경 50m, 타격 0.55초",
-   "fx": "storm",
-   "anim": "roar"
+   "src": "video(layla-m5 3:13 바닥 짙은 파란 번개 지대·Layla 바로 앞 뇌핵, layla-hard 3:30 구체·3:36 파괴·3:37 Thunder Sigil) + table(140197 core_lei·luanliu, core_lei_chuxian) + estimate(자리 105° 15m(남쪽 내 앞), 11초, 체력 6)"
+  },
+  {
+   "t": 54,
+   "type": "bossFly",
+   "y": 0,
+   "dur": 2.5,
+   "hold": 3,
+   "anim": [
+    "as_mon_dragon_land_start",
+    {
+     "clip": "as_mon_dragon_land_loop",
+     "dur": 1.2
+    },
+    "as_mon_dragon_land_end"
+   ],
+   "src": "video(layla-m5 3:20~3:26 보스 착지, 3:37 layla-hard 보스가 돌아옴) + table(140111 降落 land_start·loop·end)"
+  },
+  {
+   "t": 57.5,
+   "type": "scatter",
+   "name": "바람 칼날(원 5m)",
+   "n": 5,
+   "r": 5,
+   "cast": 2.5,
+   "rMin": 5,
+   "rMax": 17,
+   "onPeople": 1,
+   "fx": "windblade",
+   "anim": [
+    "as_mon_dragon_atk_windbreathwide"
+   ],
+   "hold": 4.8,
+   "src": "video(layla-m5 3:28 청록 바람 칼날) + table(140160) + estimate(자리 무작위)"
+  },
+  {
+   "t": 65.5,
+   "type": "edgeFire",
+   "name": "가장자리 불길 고리",
+   "dur": 13,
+   "width": 5,
+   "src": "video(layla-m5 3:36~3:49, layla-hard 3:50~4:04) + estimate(폭 5m)"
+  },
+  {
+   "t": 68,
+   "id": "aw1",
+   "type": "awaken",
+   "name": "용혼 각성 끊기(두 인장을 7m 안으로)",
+   "cast": 9.5,
+   "gap": 2,
+   "window": 3,
+   "stun": 6,
+   "vuln": 11,
+   "anim": [
+    "as_mon_dragon_atk_roar_start",
+    {
+     "clip": "as_mon_dragon_atk_roar_loop",
+     "dur": 6.83
+    },
+    "as_mon_dragon_atk_roar_end"
+   ],
+   "hold": 15,
+   "fxList": [
+    {
+     "name": "dragonwind_feixing",
+     "at": "boss"
+    },
+    {
+     "name": "dragonwind_dm_qiliu_1",
+     "at": "boss",
+     "t": 4.5
+    },
+    {
+     "name": "dragonwind_drift",
+     "at": "boss",
+     "t": 9
+    }
+   ],
+   "src": "video(layla-m5 3:38.5~3:48 시전 9.5초, 3:50 각성 배너, 3:52.75 보스 정면 빨강·보라 충격파, 3:53 vulnerable 엎드림 ~4:04 / 하드도 68초) + table(140199 s4龙魂觉醒 roar_start·loop·end → down·stiffair_downstand_d, 995183 풍뢰 합격, 1718577867·1718577858 문구) + estimate(배너 뒤 3초 창)"
+  },
+  {
+   "t": 84,
+   "id": "storm1",
+   "type": "storm",
+   "name": "뇌정 폭풍 보호막 깨기(28초)",
+   "cast": 9.5,
+   "delay": 5,
+   "hp": 38,
+   "partyDps": 0.9,
+   "limit": 28,
+   "late": 21,
+   "anim": [
+    "as_mon_dragon_atk_dragoncore_start",
+    {
+     "clip": "as_mon_dragon_absorb_loop",
+     "dur": 4.5
+    }
+   ],
+   "hold": 15,
+   "fxList": [
+    {
+     "name": "dragonwind_thunder_aoe_ring",
+     "at": "boss",
+     "t": 9.5
+    }
+   ],
+   "src": "video(layla-m5 3:54.5~4:04 Lightning Storm 시전, 4:09 문구, 4:09~4:35 체력바 흰 보호막, 4:30~4:34 바닥 전체 보라 번개) + table(140191 s4雷霆风暴 dragoncore_start·absorb_loop, thunder_aoe_ring, 995138 에너지 실드, 1718577832 문구) + estimate(보호막 체력 38 = 파티 0.9/초×28초 + 내 몫, 늦으면 21초에 보라 바닥)"
+  },
+  {
+   "t": 93.6,
+   "id": "home1",
+   "type": "bossAct",
+   "name": "가운데로",
+   "move": {
+    "to": "home",
+    "mode": "walk",
+    "at": 0,
+    "dur": 3
+   },
+   "src": "video(layla-m5 4:09~4:35 보스 일어나 가운데 금색 고리 중심)"
   },
   {
    "t": 98,
-   "type": "freeze",
-   "dur": 2,
-   "text": "용혼 각성 — 2페이즈",
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140199 s4龙魂觉醒"
+   "id": "skyBack",
+   "type": "sky",
+   "image": "sky_dragonclaw.jpg",
+   "fog": "#3f5a5e",
+   "fogNear": 70,
+   "fogFar": 520,
+   "sun": "#d9f3ee",
+   "sunI": 0.8,
+   "hemi": "#bfe0dd",
+   "ground": "#3d5257",
+   "hemiI": 0.95,
+   "dur": 3,
+   "src": "estimate(뇌핵·각성 구간이 끝나면 시작 환경으로)",
+   "bgI": 0.5
   },
   {
-   "t": 100,
-   "type": "aoe",
-   "kind": "show",
-   "name": "뇌핵·풍핵 소환(핵을 처치 — 판정 없음)",
-   "spots": [
-    [
-     14,
-     8,
-     2.5
-    ],
-    [
-     -14,
-     8,
-     2.5
-    ]
+   "t": 130.5,
+   "id": "collapse",
+   "type": "collapse",
+   "name": "World Collapse(월드 붕괴)",
+   "dur": 7,
+   "to": 18,
+   "anim": [
+    "as_mon_dragon_atk_flyglide_attack"
    ],
-   "cast": 12,
-   "color": "yellow",
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140197 s4召唤雷核 · 140198 s4召唤风核 + estimate(자리)",
-   "anim": "summon"
-  },
-  {
-   "t": 110,
-   "type": "rects",
-   "name": "뇌운 1타(전투장 한쪽 사분면)",
-   "rects": [
-    [
-     -12.5,
-     12.5,
-     25,
-     25
-    ]
+   "hold": 8.2,
+   "fxList": [
+    {
+     "name": "dragonwind_atk_flyglide_attack_waiquan",
+     "at": "boss"
+    }
    ],
-   "cast": 3,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140152 雷云 직사각형 25m×25m, 중심 (-12.5, 12.5), 타격 3.0초",
-   "fx": "cloud",
-   "anim": "thunder"
+   "src": "video(layla-m5 4:41~4:48 체력바 아래 주황 막대, 4:49 바깥 바닥 청록 수정·바위 파편) + table(140121 场地压缩 flyglide_attack·waiquan·neiquan, arena.md 붕괴 뒤 18m)"
   },
   {
-   "t": 111.5,
-   "type": "rects",
-   "name": "뇌운 2타(반대쪽 사분면)",
-   "rects": [
-    [
-     12.5,
-     12.5,
-     25,
-     25
-    ]
-   ],
-   "cast": 3,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140161 雷云（反） 중심 (12.5, 12.5), 타격 3.07초 + estimate(1타와의 간격)",
-   "fx": "cloud"
+   "t": 133.5,
+   "id": "collapseBanner",
+   "type": "banner",
+   "banner": {
+    "text": "필드가 곧 무너집니다. 얼른 플랫폼 중앙 구역으로 이동하세요!",
+    "dur": 4
+   },
+   "src": "video(layla-m5 4:44~4:47) + table(1718577830 문구)"
   },
   {
-   "t": 120,
-   "type": "knock",
-   "name": "척력 꼬리치기(18m 안이면 밀려남 — 멀리 있거나 보스에 붙어 버티기)",
-   "at": [
+   "t": 135.5,
+   "id": "fire3",
+   "type": "edgeFire",
+   "name": "가장자리 불길 고리(새 가장자리)",
+   "dur": 7,
+   "width": 3,
+   "rOut": 18,
+   "src": "video(layla-m5 4:46~4:53 둘레 불길 고리) + estimate(붕괴 뒤 새 가장자리 15~18m, 폭 3m)"
+  },
+  {
+   "t": 143.5,
+   "id": "torBanner",
+   "type": "banner",
+   "banner": {
+    "text": "바람에 저항해 토네이도를 피하고, 이그레우스 날개가 생성하는 대미지 구역을 관찰해 미리 피하세요!",
+    "dur": 5
+   },
+   "src": "video(layla-m5 4:54~4:58) + table(1718577826 문구)"
+  },
+  {
+   "t": 143.5,
+   "id": "torFly",
+   "type": "bossFly",
+   "y": 10,
+   "dur": 3,
+   "anchor": [
     0,
     0
    ],
-   "range": 18,
-   "push": 12,
-   "cast": 2.5,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140192 s4斥力甩尾 원 반경 18m + estimate(넉백 12m·예고 2.5초)",
-   "fx": "tail",
-   "anim": "tail"
-  },
-  {
-   "t": 128,
-   "type": "puddle",
-   "name": "전체 낙뢰 1/3(내 자리 원)",
-   "r": 3,
-   "cast": 1.6,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140195 s4全体落雷 · 140169 원 반경 3m, 타격 0.97초 + estimate(3번·예고 1.6초)",
-   "fx": "bolt",
-   "anim": "thunder"
-  },
-  {
-   "t": 130,
-   "type": "puddle",
-   "name": "전체 낙뢰 2/3(내 자리 원)",
-   "r": 3,
-   "cast": 1.6,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140195 s4全体落雷 · 140169 원 반경 3m, 타격 0.97초 + estimate(3번·예고 1.6초)",
-   "fx": "bolt"
-  },
-  {
-   "t": 132,
-   "type": "puddle",
-   "name": "전체 낙뢰 3/3(내 자리 원)",
-   "r": 3,
-   "cast": 1.6,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140195 s4全体落雷 · 140169 원 반경 3m, 타격 0.97초 + estimate(3번·예고 1.6초)",
-   "fx": "bolt"
-  },
-  {
-   "t": 136,
-   "type": "intercept",
-   "name": "뇌구(보스에게 날아가는 구슬 — 몸으로 막기)",
-   "from": [
-    0,
-    26
+   "hold": 31,
+   "anim": [
+    "as_mon_dragon_atk_fly_start",
+    {
+     "clip": "as_mon_dragon_atk_fly_loop",
+     "dur": 2
+    }
    ],
-   "to": [
-    0,
-    3
+   "src": "video(layla-m5 4:53~5:25 체력 고정, 보스 공중) + estimate(높이 10m)"
+  },
+  {
+   "t": 143.5,
+   "id": "tornadoes",
+   "type": "tornadoes",
+   "n": 8,
+   "r": 2.5,
+   "dur": 31,
+   "speed": 1.6,
+   "push": 5,
+   "color": "#8ff5e6",
+   "src": "video(layla-m5 4:59~5:25 청록 회오리 10개 이상, ranged NoBS 1:20 회오리 3~5개) + estimate(8개·반지름 2.5m·1.6m/초·밀림 5m, 경로 무작위(시드))"
+  },
+  {
+   "t": 150,
+   "id": "sw1",
+   "type": "swoop",
+   "name": "날개 장판(빛나는 날개 쪽 절반)",
+   "warn": 2,
+   "dur": 2.7,
+   "w": 25,
+   "len": 12.5,
+   "out": 8,
+   "anim": [
+    "as_mon_dragon_atk_halfflycharge_start",
+    {
+     "clip": "as_mon_dragon_atk_halfflycharge_loop",
+     "dur": 0.53
+    },
+    "as_mon_dragon_atk_halfflycharge_end"
    ],
-   "dur": 6,
-   "r": 2.2,
-   "want": {
-    "tank": "in",
-    "heal": "in",
-    "dps": "in"
+   "src": "table(140114 半场俯冲 = 몰아치는 광풍: 상자 길이 12.5 × 폭 25, 오른쪽/왼쪽 절반, halfflycharge_end 2.73초, chibang_xuli @날개, 1828179387 「날아가기 전에 해당 날개가 빛납니다」) + video(layla-m5 5:02 붉은 줄무늬 바닥, ranged Shiikuro 2:04~2:12 빛난 날개 쪽 반) + estimate(시각, 경로는 가운데를 지나는 직선)"
+  },
+  {
+   "t": 159,
+   "id": "sw2",
+   "type": "swoop",
+   "name": "날개 장판(빛나는 날개 쪽 절반)",
+   "warn": 2,
+   "dur": 2.7,
+   "w": 25,
+   "len": 12.5,
+   "out": 8,
+   "anim": [
+    "as_mon_dragon_atk_halfflycharge_start",
+    {
+     "clip": "as_mon_dragon_atk_halfflycharge_loop",
+     "dur": 0.53
+    },
+    "as_mon_dragon_atk_halfflycharge_end"
+   ],
+   "src": "table(140114) + estimate(9초 간격)"
+  },
+  {
+   "t": 168,
+   "id": "sw3",
+   "type": "swoop",
+   "name": "날개 장판(빛나는 날개 쪽 절반)",
+   "warn": 2,
+   "dur": 2.7,
+   "w": 25,
+   "len": 12.5,
+   "out": 8,
+   "anim": [
+    "as_mon_dragon_atk_halfflycharge_start",
+    {
+     "clip": "as_mon_dragon_atk_halfflycharge_loop",
+     "dur": 0.53
+    },
+    "as_mon_dragon_atk_halfflycharge_end"
+   ],
+   "src": "table(140114) + estimate(9초 간격)"
+  },
+  {
+   "t": 174.5,
+   "id": "torLand",
+   "type": "bossFly",
+   "y": 0,
+   "dur": 3,
+   "anchor": null,
+   "hold": 4,
+   "move": {
+    "to": "home",
+    "mode": "dash",
+    "at": 0,
+    "dur": 3
    },
-   "okMsg": "뇌구를 막음",
-   "failMsg": "뇌구가 보스에 닿음",
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140193 s4阻挡雷球 + estimate(길·속도·누가 막는지)"
+   "anim": [
+    "as_mon_dragon_land_start",
+    {
+     "clip": "as_mon_dragon_land_loop",
+     "dur": 1.8
+    },
+    "as_mon_dragon_land_end"
+   ],
+   "src": "video(layla-m5 5:25~5:33 보스 착지, 가장자리 쪽 → 금색 고리 안)"
   },
   {
-   "t": 136,
-   "type": "intercept",
-   "name": "풍구(파티원이 막음)",
-   "from": [
-    -22,
-    -14
+   "t": 179.5,
+   "id": "crys2",
+   "type": "scatter",
+   "name": "검은 수정 가시(원 5m 여러 개)",
+   "n": 6,
+   "r": 5,
+   "cast": 1.5,
+   "rMin": 5,
+   "rMax": 15,
+   "onPeople": 1,
+   "fx": "crystal",
+   "anim": [
+    "as_mon_dragon_atk_smashdown_new"
    ],
-   "to": [
-    -3,
-    -2
-   ],
+   "hold": 4,
+   "src": "video(layla-m5 5:30~5:31) + table(140154 원 r5) + estimate(자리 무작위)"
+  },
+  {
+   "t": 183.5,
+   "id": "escFly",
+   "type": "bossFly",
+   "y": 80,
    "dur": 6,
-   "r": 2.2,
-   "want": {},
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140194 s4阻挡风球 + estimate"
+   "hold": 60,
+   "move": {
+    "to": [
+     0.2,
+     -25.4
+    ],
+    "mode": "dash",
+    "at": 1,
+    "dur": 5
+   },
+   "anim": [
+    "as_mon_dragon_fly_start",
+    {
+     "clip": "as_mon_dragon_fly",
+     "dur": 4.5
+    },
+    "as_mon_dragon_land_start",
+    {
+     "clip": "as_mon_dragon_land_loop",
+     "dur": 0.6
+    },
+    "as_mon_dragon_down"
+   ],
+   "src": "video(layla-m5 5:34 보스 이탈, 5:41 하늘섬에 엎드림 / takumi 3:58 엎드린 채 착지) + table(140122 转阶段飞行 takeoff 또는 140132 飞入云霄 — 어느 쪽인지 모름, 하늘섬 A 자리 arena.md) + estimate(6초에 걸쳐 이동)"
   },
   {
-   "t": 146,
-   "type": "aoe",
-   "kind": "show",
-   "name": "뇌정 폭풍 2단계(전체 피해)",
-   "spots": [
-    [
-     0,
-     0,
-     28
-    ]
+   "t": 184,
+   "id": "float",
+   "type": "float",
+   "name": "Float(부유)",
+   "limit": 15,
+   "ride": 8,
+   "island": [
+    0.2,
+    -25.4
    ],
+   "y": 80,
+   "r": 13,
+   "land": [
+    0,
+    8
+   ],
+   "landAt": 192,
+   "form": {
+    "reach": 6,
+    "heal": 8,
+    "ranged": 9
+   },
+   "src": "video(layla-m5 5:34~5:42 [F] Float 노란 번개에 싸여 8초 비행, layla-hard 4:11 파란 구체, takumi 금색 구체) + table(client.md 0절 바람 기둥 씬 오브젝트 3991 (0,−1,0) 100m, arena.md 하늘섬 A 중심 (0.2,−25.4) 반경 13.2m) + estimate(기둥 반경 4m, 15초 안에 안 누르면 강제, 착지 자리 섬 남쪽 8m)"
+  },
+  {
+   "t": 186.5,
+   "id": "escBanner",
+   "type": "banner",
+   "banner": {
+    "text": "이그레우스가 상처를 치료하려고 도주했습니다! 얼른 부유 능력을 사용해 허공의 부유섬으로 가서 그를 추격하세요!",
+    "dur": 5
+   },
+   "src": "video(layla-m5 5:37~5:42) + table(1718577831 문구)"
+  },
+  {
+   "t": 191.5,
+   "id": "skyP2",
+   "type": "sky",
+   "image": "sky_dragonclaw_boss.jpg",
+   "fog": "#3c4a4f",
+   "fogNear": 40,
+   "fogFar": 190,
+   "sun": "#a1cfd4",
+   "sunI": 1.0,
+   "hemi": "#cfe6e8",
+   "ground": "#55666a",
+   "hemiI": 1.0,
+   "dur": 2,
+   "src": "table(arena.md 5절 볼륨 안개 boss: 거리 안개 60~160, 색 (0.044,0.070,0.078)) + video(layla-m5 청록·남색 구름 하늘)",
+   "bgI": 0.3
+  },
+  {
+   "t": 197.5,
+   "id": "break",
+   "type": "bossAct",
+   "name": "Break",
+   "banner": {
+    "text": "Break",
+    "color": "white",
+    "dur": 2,
+    "big": true
+   },
+   "anim": [
+    "as_mon_dragon_down",
+    "as_mon_dragon_stiffair_downstand_d"
+   ],
+   "hold": 4,
+   "src": "video(layla-m5 5:48 화면 큰 Break, takumi 3:28 Break) + estimate(엎드림 4초)"
+  },
+  {
+   "t": 205,
+   "id": "buster2",
+   "type": "buster",
+   "name": "거리 감쇠 탱버(탱커 머리 위 V, 곁 6m)",
+   "r": 6,
+   "cast": 2.5,
+   "fx": "buster",
+   "anim": [
+    "as_mon_dragon_atk_biteattack"
+   ],
+   "hold": 4.4,
+   "src": "video(layla-hard 4:34 지목 빨간 V 표식, takumi 3:21 탱커 머리 위 붉은 V) + table(995170 P2衰减点T, common_ui_shuaijian_zhen 「거리 감쇠」·zhisi_up) + estimate(곁 6m·예고 2.5초, 대상은 탱커)"
+  },
+  {
+   "t": 207.5,
+   "id": "fire4",
+   "type": "edgeFire",
+   "name": "섬 둘레 불길 고리",
+   "dur": 14,
+   "width": 3,
+   "src": "video(layla-m5 5:58~6:12 섬 둘레 불길, layla-hard 4:56~5:10) + estimate(폭 3m)"
+  },
+  {
+   "t": 210,
+   "id": "coreW2",
+   "type": "core",
+   "kind": "wind",
+   "name": "바람의 코어(하늘섬)",
+   "ang": -50,
+   "r": 10,
+   "cast": 7,
+   "hp": 3.3,
+   "partyDps": 0.3,
+   "sigilUntil": 241,
+   "banner": {
+    "text": "바람의 코어를 파괴하여 이그레우스의 에너지 흡수를 저지하세요!",
+    "dur": 5
+   },
+   "anim": [
+    "as_mon_dragon_atk_fly_start",
+    {
+     "clip": "as_mon_dragon_atk_fly_loop",
+     "dur": 1
+    },
+    "as_mon_dragon_atk_fly_end"
+   ],
+   "hold": 7,
+   "src": "video(layla-hard 4:34~4:44 하늘섬 흰 핵 구체가 보스와 빛줄기로 이어져 보스로 이동, 실패 문구) + table(140196 s4召唤风雷p2, 섬마다 코어 자리 client.md 0절) + estimate(2페이즈 코어 2개·순서·시각)"
+  },
+  {
+   "t": 214,
+   "id": "coreT2",
+   "type": "core",
+   "kind": "thunder",
+   "name": "번개의 코어(하늘섬)",
+   "ang": 115,
+   "r": 10,
+   "cast": 9,
+   "hp": 4.6,
+   "partyDps": 0.3,
+   "sigilUntil": 241,
+   "banner": {
+    "text": "번개의 코어를 파괴하여 이그레우스의 에너지 흡수를 저지하세요!",
+    "dur": 5
+   },
+   "src": "table(140196 s4召唤风雷p2 core_lei) + estimate(2페이즈 번개 코어 — 영상에서는 흰 핵 1개만 봄)"
+  },
+  {
+   "t": 226,
+   "id": "aw2",
+   "type": "awaken",
+   "name": "용혼 각성 끊기(하늘섬)",
+   "cast": 9.5,
+   "gap": 1.5,
+   "window": 3,
+   "stun": 6,
+   "vuln": 11,
+   "anim": [
+    "as_mon_dragon_atk_roar_start",
+    {
+     "clip": "as_mon_dragon_atk_roar_loop",
+     "dur": 6.83
+    },
+    "as_mon_dragon_atk_roar_end"
+   ],
+   "hold": 15,
+   "fxList": [
+    {
+     "name": "dragonwind_feixing",
+     "at": "boss"
+    }
+   ],
+   "src": "video(layla-m5 6:26.5~6:36 시전 9.5초, layla-hard 4:44.5~4:54 시전·4:58 각성 배너·4:59 충돌·5:00 vulnerable) + estimate(시각은 순서에 맞춰 당김)"
+  },
+  {
+   "t": 240.5,
+   "id": "bolt2",
+   "type": "footBolt",
+   "name": "발밑 낙뢰(서로 6m 이상)",
+   "r": 3,
    "cast": 3,
-   "color": "pink",
-   "src": "table(한섭 클라 1.0.46215, 몬스터 1399 이그레우스(风龙), 스킬 1401xx; 본체 값 × 모델 배율 1.2) 140142 雷霆风暴二阶段",
-   "fx": "storm",
-   "anim": "roar"
+   "lock": 0.3,
+   "gap": 6,
+   "fxList": [
+    {
+     "name": "dragonwind_leiji_shifa",
+     "at": "boss"
+    }
+   ],
+   "src": "video(layla-m5 6:41~6:44 원 3~4개, layla-hard 4:49~4:52) + table(140169 원 r3)"
+  },
+  {
+   "t": 244,
+   "id": "storm2",
+   "type": "storm",
+   "name": "뇌정 폭풍(시전 중 처치)",
+   "cast": 9.5,
+   "noShield": true,
+   "anim": [
+    "as_mon_dragon_atk_dragoncore_start",
+    {
+     "clip": "as_mon_dragon_absorb_loop",
+     "dur": 4.5
+    }
+   ],
+   "hold": 10,
+   "src": "video(layla-hard 5:10.5 Lightning Storm 시전 → 5:15 처치) + estimate(마스터 5는 6:48.5 처치, 길이를 250초로 줄임)"
   }
  ],
- "duration": 152,
- "fxBase": "./assets/fx-dragonwind/",
- "fx": {
-  "cloud": {
-   "hit": "dragonwind_thunder_aoe"
+ "variants": {
+  "fast": {
+   "label": "하드 빠른 진행(78초 뒤 곧바로 하늘섬)",
+   "drop": [
+    "coreW1",
+    "coreT1",
+    "aw1",
+    "storm1",
+    "home1",
+    "skyBack",
+    "collapse",
+    "collapseBanner",
+    "fire3",
+    "torBanner",
+    "torFly",
+    "tornadoes",
+    "sw1",
+    "sw2",
+    "sw3",
+    "torLand",
+    "crys2",
+    "escFly",
+    "float",
+    "escBanner",
+    "skyP2",
+    "break",
+    "buster2",
+    "fire4",
+    "coreW2",
+    "coreT2",
+    "aw2",
+    "bolt2",
+    "storm2"
+   ],
+   "set": {
+    "duration": 149
+   },
+   "events": [
+    {
+     "t": 15.5,
+     "type": "core",
+     "kind": "wind",
+     "name": "바람의 코어",
+     "ang": -55,
+     "r": 13,
+     "cast": 7,
+     "hp": 4,
+     "partyDps": 0.3,
+     "sigilUntil": 136,
+     "banner": {
+      "text": "바람의 코어를 파괴하여 이그레우스의 에너지 흡수를 저지하세요!",
+      "dur": 5.5
+     },
+     "anim": [
+      "as_mon_dragon_atk_fly_start",
+      {
+       "clip": "as_mon_dragon_atk_fly_loop",
+       "dur": 1.2
+      },
+      "as_mon_dragon_atk_fly_end"
+     ],
+     "hold": 7,
+     "src": "video(layla-hard 3:02~3:07.5, takumi 2:35~2:47) + estimate(인장이 하늘섬 각성까지 유지 — layla-hard 3:37~4:59 돔 유지)"
+    },
+    {
+     "t": 40.6,
+     "type": "core",
+     "kind": "thunder",
+     "name": "번개의 코어",
+     "ang": 105,
+     "r": 15,
+     "cast": 10,
+     "hp": 5.5,
+     "partyDps": 0.3,
+     "sigilUntil": 136,
+     "fxList": [
+      {
+       "name": "scene_dragonscar_core_lei_luanliu",
+       "at": [
+        0,
+        0
+       ],
+       "dur": 12,
+       "opt": {
+        "scale": 0.55
+       }
+      }
+     ],
+     "src": "video(layla-hard 3:27 문구·3:30 구체·3:36 파괴·3:37 Thunder Sigil) + estimate(체력 5.5)"
+    },
+    {
+     "t": 68,
+     "type": "awaken",
+     "name": "용혼 각성(시전만 — 보스가 곧 도망)",
+     "cast": 9.5,
+     "castOnly": true,
+     "anim": [
+      "as_mon_dragon_atk_roar_start",
+      {
+       "clip": "as_mon_dragon_atk_roar_loop",
+       "dur": 6.83
+      },
+      "as_mon_dragon_atk_roar_end"
+     ],
+     "hold": 14,
+     "src": "video(layla-hard 3:54.5~4:04 시전, 끝나고 4초 뒤 이탈 — 각성 배너 없음)"
+    },
+    {
+     "t": 81.6,
+     "type": "bossFly",
+     "y": 80,
+     "dur": 6,
+     "hold": 60,
+     "move": {
+      "to": [
+       0.2,
+       -25.4
+      ],
+      "mode": "dash",
+      "at": 1,
+      "dur": 5
+     },
+     "anim": [
+      "as_mon_dragon_fly_start",
+      {
+       "clip": "as_mon_dragon_fly",
+       "dur": 4.5
+      },
+      "as_mon_dragon_land_start",
+      {
+       "clip": "as_mon_dragon_land_loop",
+       "dur": 0.6
+      },
+      "as_mon_dragon_down"
+     ],
+     "src": "video(layla-hard 4:08~4:09 보스 이탈, takumi 3:44~3:51)"
+    },
+    {
+     "t": 81.6,
+     "type": "float",
+     "name": "Float(부유)",
+     "limit": 15,
+     "ride": 8,
+     "island": [
+      0.2,
+      -25.4
+     ],
+     "y": 80,
+     "r": 13,
+     "land": [
+      0,
+      8
+     ],
+     "landAt": 93.6,
+     "form": {
+      "reach": 6,
+      "heal": 8,
+      "ranged": 9
+     },
+     "src": "video(layla-hard 4:08 [F] Float, 4:11~4:20 비행, 4:20 착지)"
+    },
+    {
+     "t": 83.6,
+     "type": "banner",
+     "banner": {
+      "text": "이그레우스가 상처를 치료하려고 도주했습니다! 얼른 부유 능력을 사용해 허공의 부유섬으로 가서 그를 추격하세요!",
+      "dur": 5
+     },
+     "src": "video(layla-hard 4:10~4:15) + table(1718577831)"
+    },
+    {
+     "t": 93.6,
+     "type": "sky",
+     "image": "sky_dragonclaw_boss.jpg",
+     "fog": "#3c4a4f",
+     "fogNear": 40,
+     "fogFar": 190,
+     "sun": "#a1cfd4",
+     "sunI": 1.0,
+     "hemi": "#cfe6e8",
+     "ground": "#55666a",
+     "hemiI": 1.0,
+     "dur": 2,
+     "src": "table(arena.md 볼륨 안개 boss)"
+    },
+    {
+     "t": 107.6,
+     "type": "buster",
+     "name": "거리 감쇠 탱버(탱커 머리 위 V, 곁 6m)",
+     "r": 6,
+     "cast": 2.5,
+     "fx": "buster",
+     "anim": [
+      "as_mon_dragon_atk_biteattack"
+     ],
+     "hold": 4.4,
+     "src": "video(layla-hard 4:34 V 표식, 4:35~4:36 빨간 반원) + table(995170)"
+    },
+    {
+     "t": 107.6,
+     "type": "core",
+     "kind": "wind",
+     "name": "바람의 코어(하늘섬)",
+     "ang": -40,
+     "r": 10,
+     "cast": 10,
+     "hp": 4.5,
+     "partyDps": 0.3,
+     "sigilUntil": 136,
+     "src": "video(layla-hard 4:34~4:44 흰 핵 구체 → 4:44 실패 문구, 아무도 안 침) + estimate(흰 구체라 바람으로 봄, 다시 받으면 인장 갱신)"
+    },
+    {
+     "t": 118,
+     "type": "awaken",
+     "name": "용혼 각성 끊기(하늘섬)",
+     "cast": 9.5,
+     "gap": 4,
+     "window": 3,
+     "stun": 6,
+     "vuln": 11,
+     "anim": [
+      "as_mon_dragon_atk_roar_start",
+      {
+       "clip": "as_mon_dragon_atk_roar_loop",
+       "dur": 6.83
+      },
+      "as_mon_dragon_atk_roar_end"
+     ],
+     "hold": 15,
+     "src": "video(layla-hard 4:44.5~4:54 시전, 4:58 각성 배너, 4:59 충돌, 5:00 vulnerable)"
+    },
+    {
+     "t": 122.6,
+     "type": "footBolt",
+     "name": "발밑 낙뢰(서로 6m 이상)",
+     "r": 3,
+     "cast": 3,
+     "lock": 0.3,
+     "gap": 6,
+     "src": "video(layla-hard 4:49~4:52 빨간 원 4~5개 + 보라 번개)"
+    },
+    {
+     "t": 127.6,
+     "type": "edgeFire",
+     "name": "섬 둘레 불길 고리",
+     "dur": 14,
+     "width": 3,
+     "src": "video(layla-hard 4:56~5:10)"
+    },
+    {
+     "t": 144,
+     "type": "storm",
+     "name": "뇌정 폭풍(시전 중 처치)",
+     "cast": 9.5,
+     "noShield": true,
+     "anim": [
+      "as_mon_dragon_atk_dragoncore_start",
+      {
+       "clip": "as_mon_dragon_absorb_loop",
+       "dur": 4.5
+      }
+     ],
+     "hold": 10,
+     "src": "video(layla-hard 5:10.5~5:15 시전 중 처치)"
+    }
+   ]
   },
-  "tail": {
-   "at": "boss",
-   "hit": "dragonwind_peng"
-  },
-  "bolt": {
-   "hit": "dragonwind_blowaround_luolei_hit"
-  },
-  "rock": {
-   "hit": "dragonwind_peng_dimian"
-  },
-  "wind": {
-   "hit": "dragonwind_kuangfeng_baozha"
-  },
-  "storm": {
-   "hit": "dragonwind_thunder_baozha"
+  "master": {
+   "label": "마스터 추정판",
+   "drop": [
+    "coreW1",
+    "coreT1"
+   ],
+   "events": [
+    {
+     "t": 15.5,
+     "type": "core",
+     "kind": "wind",
+     "name": "바람의 코어(마스터 — 깨지면 7m 폭발)",
+     "ang": -55,
+     "r": 13,
+     "cast": 7,
+     "hp": 4,
+     "partyDps": 0.3,
+     "sigilUntil": 84,
+     "burst": 7,
+     "banner": {
+      "text": "바람의 코어를 파괴하여 이그레우스의 에너지 흡수를 저지하세요!",
+      "dur": 5.5
+     },
+     "anim": [
+      "as_mon_dragon_atk_fly_start",
+      {
+       "clip": "as_mon_dragon_atk_fly_loop",
+       "dur": 1.2
+      },
+      "as_mon_dragon_atk_fly_end"
+     ],
+     "hold": 7,
+     "src": "table(140170 大师风核爆 원 r7 t0.90, 버프 995155) + estimate(받은 사람은 폭발 제외)"
+    },
+    {
+     "t": 41,
+     "type": "core",
+     "kind": "thunder",
+     "name": "번개의 코어(마스터 보호막)",
+     "ang": 105,
+     "r": 15,
+     "cast": 15.5,
+     "hp": 7.5,
+     "partyDps": 0.3,
+     "sigilUntil": 84,
+     "shield": true,
+     "fxList": [
+      {
+       "name": "scene_dragonscar_core_lei_luanliu",
+       "at": [
+        0,
+        0
+       ],
+       "dur": 15,
+       "opt": {
+        "scale": 0.55
+       }
+      }
+     ],
+     "src": "video(layla-m5 3:13~3:27 뇌핵 2개, Layla가 받음) + table(140172 大师雷核罩 typeochaozai 파란 구, 829478 37초) + estimate(보호막을 체력 7.5로 대신함)"
+    },
+    {
+     "t": 41,
+     "type": "core",
+     "kind": "thunder",
+     "name": "번개의 코어 2(마스터 — 파티원이 받음)",
+     "alt": true,
+     "ang": -20,
+     "r": 16,
+     "cast": 15.5,
+     "hp": 7.5,
+     "partyDps": 0.6,
+     "sigilUntil": 84,
+     "shield": true,
+     "src": "video(layla-m5 3:14 위쪽 먼 곳 두 번째 뇌핵, 3:28~3:29.5 보스로 날아가 흡수 실패) + estimate(원딜 파티원이 받도록 둠)"
+    },
+    {
+     "t": 68.5,
+     "type": "orbs",
+     "name": "번개 구체 막기",
+     "kind": "thunder",
+     "n": 3,
+     "warn": 2,
+     "gap": 1.2,
+     "travel": 1.5,
+     "r": 2.8,
+     "banner": {
+      "text": "이그레우스가 번개 구체를 시전합니다. 번개의 코어를 보유한 플레이어는 서둘러 저지하세요!",
+      "dur": 4
+     },
+     "src": "video(layla-m5 3:39~3:42 문구, 3:42.5 Layla 돔 위 보라·노랑 폭발) + table(140193 s4阻挡雷球, common_warning_arrow 진행 방향 화살표, 1718577893 문구) + estimate(구체 3개, 인장 보유자가 차례로 막음, 대상은 인장 없는 사람 무작위)"
+    }
+   ]
   }
- },
- "fxSrc": "이펙트는 클라 실측(effect/boss/dragonwind 123종). 기믹과의 대응은 이름(luolei 낙뢰·thunder·kuangfeng 광풍)으로 고른 추정"
+ }
 }
