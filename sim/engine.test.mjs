@@ -333,20 +333,138 @@ const idleFails = (name, file, n) => { const t = runMaster(file, { plan: [[0, nu
   assert.equal(s.score().ok, s.score().total);
 }
 
-// 시즌4 마스터 던전 거울 속의 심판: 넉백·회오리 놓기·얼음 창·거울 도넛
+// 시즌4 던전 거울 속의 심판(하드): 가만히 있으면 실패, 상태를 읽어 움직이는 모범 풀이는 역할·거울 자리마다 전부 성공
 {
-  const d = JSON.parse(fs.readFileSync(new URL('./data/mirror-master.json', import.meta.url)));
-  let s = new Sim(JSON.parse(JSON.stringify(d)));
-  while (!s.done && s.t < d.duration + 5) s.step(0.05, { mx: 0, mz: 0 });
-  const bad = s.log.filter(r => !r.ok).map(r => r.name);
-  assert.ok(bad.some(n => n.startsWith('회오리 놓기')) && bad.some(n => n.startsWith('분신의 얼음 창')) && bad.some(n => n.startsWith('거울 직선')), '가만히 있으면 회오리·얼음 창·거울 직선에서 실패해야 한다');
-  s = new Sim(JSON.parse(JSON.stringify(d)));
-  const go = (x, z) => { const dx = x - s.player.x, dz = z - s.player.z; return Math.hypot(dx, dz) < 0.25 ? { mx: 0, mz: 0 } : { mx: dx, mz: dz }; };
-  // [시작 시각, 자리] — 그 시각부터 다음 항목 전까지 그 자리로 간다
-  const path = [[0, [-6, 8]], [15.7, [6, 8]], [18, [0, 16]], [25.1, [0, 17.5]], [31.1, [0, 3]], [37.6, [0, -11]], [42.1, [0, -17.2]], [48.1, [8, -14]], [64, [6, 4]], [69.05, [3, 7]], [71, [6, 2]], [79.1, [6, 6]], [88.05, [0, 3]], [97.6, [-10, 0]], [102.1, [0, 13]], [112.1, [8, 14]], [124, [8, 8]], [140, [4.5, 2.5]], [145.05, [2, 4.5]]];
-  while (!s.done && s.t < d.duration + 5) { const at = path.filter(q => q[0] <= s.t).pop()[1]; s.step(0.05, go(...at)); }
-  console.log('mirror-master 모범', s.score(), s.log.filter(r => !r.ok).map(r => `${r.t} ${r.name}: ${r.msg}`));
-  assert.equal(s.score().ok, s.score().total);
+  const { Combat } = await import('./combat.js');
+  const load = (tri, seed = 5) => { const d = JSON.parse(fs.readFileSync(new URL('./data/mirror-master.json', import.meta.url))); d.mirrorTri = tri; d.seed = seed; return d; };
+  for (const tri of ['A', 'B']) {
+    const s = new Sim(load(tri), new Combat({ role: 'dps', skills: {} })); while (!s.done) s.step(0.05, { mx: 0, mz: 0 });
+    const bad = s.log.filter(r => !r.ok).map(r => r.name);
+    assert.ok(bad.some(n => n.startsWith('얼음 창 연습')) && bad.some(n => n.startsWith('DD 얼음 창')) && bad.some(n => n.startsWith('지목 직선')) && bad.some(n => n.startsWith('쉐어')) && bad.some(n => n.startsWith('회오리 원 1파')) && bad.includes('회오리에 휘말림'), `거울 ${tri}: 가만히 있으면 얼음 창·지목 직선·쉐어·회오리 원에서 실패해야 한다`);
+    console.log('PASS', `mirror-master 가만히(거울 ${tri})`, s.score());
+  }
+  // 모범 풀이: 정해 둔 좌표 없이 그때의 예고·소품·줄 상태만 읽는다
+  const solve = (role, tri) => {
+    const s = new Sim(load(tri), new Combat({ role, tank: role === 'tank', skills: {} })), p = s.player, R = 18.3;
+    const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z), polar = (a, r) => ({ x: Math.cos(a) * r, z: Math.sin(a) * r });
+    // 아직 생기지 않은 직사각형·도형 장판도 아는 패턴으로 친다(연습한 사람처럼)
+    const future = () => s.pending.filter(e => (e.type === 'rects' || (e.type === 'shapes' && !e.rel)) && (!e.forRole || e.forRole === role)).map(e => ({ hitAt: e.t + e.cast, shape: 'multi', spots: e.rects ? e.rects.map(([x, z, w, h]) => ({ shape: 'rect', x, z, w, h })) : e.spots }));
+    const lancing = () => s.lances.some(L => L.want === 'block');
+    // 창을 기다리는 동안에도, 앞에 회오리가 없는 거울(0번 쪽 제외)의 공격은 막히지 않으니 피한다
+    const sureSpot = c => { const m = s.propById(c.mirror); return !lancing() || (m !== s.keyMirror() && !s.frontTornado(m, ['tornado', 'ice'])); };
+    const sure = x => x.kind === 'avoid' || (x.kind === 'mirror' && x.spots.some(sureSpot));
+    const hzBad = (q, m = 0.7) => s.hazards.some(h => !(h.from > s.t + 1.5) && !(h.until <= s.t) && dist(h, q) <= h.r + m);
+    // 가장 먼저 터질 장판 묶음만 피한다(연달아 오는 십자 베기·반쪽 베기를 차례로 넘기려고)
+    const danger = () => { const L = s.tele.filter(x => sure(x) && !x.follow && (x.showFrom ?? x.start) <= s.t && x.hitAt - s.t <= 2.6).map(x => x.kind === 'mirror' ? { ...x, spots: x.spots.filter(sureSpot) } : x); const m = Math.min(...L.map(x => x.hitAt)); return [L.filter(x => x.hitAt <= m + 0.3), L.filter(x => x.hitAt > m + 0.3 && x.hitAt <= m + 1.5)]; };
+    const dangerIn = (q, t0, t1) => [...s.tele, ...future()].some(x => (x.kind ?? 'avoid') === 'avoid' && x.hitAt >= t0 && x.hitAt <= t1 && inside(x, q));
+    let plan = null, flee = null, footG = null;
+    const sureHit = q => s.tele.some(x => x.kind === 'mirror' && x.spots.some(c => sureSpot(c) && inside(c, q)));
+    // 지속 장판을 피한 격자 길 찾기(0.75m 칸): 지금 자리에서 각 칸까지 걸음 수
+    const C = 0.75, N = 52, cell = q => [Math.round(q.x / C) + N / 2, Math.round(q.z / C) + N / 2], ctr = (i, j) => ({ x: (i - N / 2) * C, z: (j - N / 2) * C });
+    const bfs = () => { const D = new Float32Array(N * N).fill(Infinity), Q = [], [i0, j0] = cell(p); if (i0 < 0 || j0 < 0 || i0 >= N || j0 >= N) return D; D[i0 * N + j0] = 0; Q.push(i0 * N + j0);
+      for (let h = 0; h < Q.length; h++) { const k = Q[h], i = Math.floor(k / N), j = k % N; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const a = i + di, b = j + dj; if (a < 0 || b < 0 || a >= N || b >= N) continue; const kk = a * N + b, q = ctr(a, b); if (D[kk] < Infinity || Math.hypot(q.x, q.z) > R || s.hazards.some(h => !(h.from > s.t + 0.4) && !(h.until <= s.t) && dist(h, q) <= h.r + 0.3)) continue; D[kk] = D[k] + Math.hypot(di, dj); Q.push(kk); } }
+      return D; };
+    const pathStep = (D, g) => { let [i, j] = cell(g); if (!(D[i * N + j] < Infinity)) return null; while (D[i * N + j] > 2.5) { let best = null; for (const [di, dj] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const kk = (i + di) * N + j + dj; if (i + di >= 0 && j + dj >= 0 && i + di < N && j + dj < N && D[kk] < D[i * N + j] && (!best || D[kk] < best[2])) best = [i + di, j + dj, D[kk]]; } if (!best) break; [i, j] = best; } return ctr(i, j); };
+    while (!s.done) {
+      const sh = s.tele.find(x => x.kind === 'in'), [D0, D2] = danger(), D = sh && D0.every(x => x.hitAt > sh.hitAt + 0.5) ? [] : D0, bad = q => Math.hypot(q.x, q.z) > R || D.some(x => inside(x, q)) || hzBad(q);
+      const badM = q => bad(q) || [0, 1, 2, 3, 4, 5].some(k => bad({ x: q.x + Math.cos(k * 1.047) * 0.45, z: q.z + Math.sin(k * 1.047) * 0.45 }));   // 피할 자리는 경계에서 조금 떨어지게
+      // 곧 이어 터질 장판(D2) 안이면 그 밖까지의 거리를 벌점으로: 경계 가까이 피해 두었다가 바로 넘어간다
+      const next = q => { if (!D2.some(x => inside(x, q))) return 0; for (const r of [0.5, 1, 1.5, 2, 3, 4]) for (let k = 0; k < 16; k++) { const o = { x: q.x + Math.cos(k * Math.PI / 8) * r, z: q.z + Math.sin(k * Math.PI / 8) * r }; if (!D2.some(x => inside(x, o)) && !hzBad(o) && Math.hypot(o.x, o.z) <= R) return r; } return 6; };
+      let g = null;
+      const share = s.tele.find(x => x.kind === 'in'), L = s.lances[0], myT = L?.tethers?.find(x => x.who === 'me'), ring = s.tele.find(x => x.kind === 'mirror' && x.mshape === 'ring' && x.spots.length);
+      const feet = s.tele.filter(x => x.kind === 'foot' && x.track === 'me'), foot = feet.find(x => !(x.trackUntil <= s.t)), stuck = feet.find(x => x.trackUntil <= s.t && dist(x, p) <= x.r + 0.6);
+      if (foot) {   // 내 발밑 원: 1파는 0번 쪽 거울 앞(거울–가운데 선 위), 2파는 방해 안 되는 가장자리로 끌고 간다
+        const km = s.keyMirror(); if (footG?.of !== foot) footG = { ...(foot.judgeKey ? { x: km.x * 0.62, z: km.z * 0.62 } : s.footSpot('me', foot.trackUntil, Math.max(...feet.filter(x => x !== foot).map(x => x.trackUntil), s.t))), of: foot }; g = footG;
+        if (sureHit(g) || D.some(x => inside(x, g))) { const alt = [1, 2, 3, 4.5, 6].flatMap(r => Array.from({ length: 16 }, (_, k) => ({ x: footG.x + Math.cos(k * Math.PI / 8) * r, z: footG.z + Math.sin(k * Math.PI / 8) * r }))).find(q => !sureHit(q) && !D.some(x => inside(x, q)) && !hzBad(q) && Math.hypot(q.x, q.z) < R); if (alt) g = alt; }
+      } else if (stuck && !myT) { const d = Math.hypot(stuck.x, stuck.z) || 1, k = Math.max(0, d - stuck.r - 2.5) / d; g = { x: stuck.x * k, z: stuck.z * k }; }   // 원이 멈추면 가운데 쪽으로 빠져나온다
+      else if (L && myT) {   // 줄이 붙었다: 분신 → 나 → 회오리가 한 줄, 회오리 바로 뒤에 선다
+        const T = L.want === 'block' ? L.keyT : s.props.filter(q => q.kind === 'tornado').map(T => ({ T, q: s.lanceSpot(myT.c, T) })).filter(o => !dangerIn(o.q, s.t, L.fireAt + 2) && !hzBad(o.q, 0.2)).sort((a, b) => dist(a.q, p) - dist(b.q, p))[0]?.T;
+        if (T) { const d = dist(myT.c, T) || 1, u = { x: (myT.c.x - T.x) / d, z: (myT.c.z - T.z) / d };   // 회오리 바로 앞(분신 쪽 5.5~7m) 또는 회오리 뒤쪽 선 위, 지속 장판이 없는 가장 가까운 곳
+          // 분신 → 나(+3m) 선분이 회오리 중심 3.6m 안을 지나는 칸 가운데 가장 빨리 닿는 곳
+          const D = bfs(), sd = (q, a, b) => { const dx = b.x - a.x, dz = b.z - a.z, l2 = dx * dx + dz * dz || 1, t = Math.max(0, Math.min(1, ((q.x - a.x) * dx + (q.z - a.z) * dz) / l2)); return Math.hypot(q.x - a.x - dx * t, q.z - a.z - dz * t); };
+          let bestK = -1; for (let k = 0; k < N * N; k++) { if (!(D[k] < Infinity) || (bestK >= 0 && D[k] >= D[bestK])) continue; const q = ctr(Math.floor(k / N), k % N), dd = dist(q, myT.c) || 1, e = { x: q.x + (q.x - myT.c.x) / dd * 3, z: q.z + (q.z - myT.c.z) / dd * 3 }; if (sd(T, myT.c, e) <= 3.4 && !hzBad(q, 0.4) && !sureHit(q)) bestK = k; }
+          g = bestK >= 0 ? ctr(Math.floor(bestK / N), bestK % N) : s.lanceSpot(myT.c, T); }
+      } else if (L && L.want === 'freeze') {   // 줄이 정해지기 전: 안전한 자리가 나오는 분신 쪽으로 가서 그 분신에 가장 가까운 사람이 된다
+        plan ??= L.clones.flatMap(c => s.props.filter(q => q.kind === 'tornado').map(T => ({ c, q: s.lanceSpot(c, T) }))).filter(o => !dangerIn(o.q, L.fireAt - 3, L.fireAt + 2)).map(o => ({ ...o, v: Math.min(...L.helpers.map(i => dist(o.c, s.bots[i]))) - dist(o.c, p) })).sort((a, b) => b.v - a.v)[0];   // 파티원이 가지 않은 분신
+        if (plan) g = { x: plan.c.x * 0.62, z: plan.c.z * 0.62 };
+      } else if (share) g = share;
+      else if (s.aims.some(A => !A.locked)) { const l = s.aims.flatMap(A => A.lines).find(l => l.who === 'me'); g = [0.52, 0.6, 0.44, 0.68].map(k => ({ x: l.c.x * k, z: l.c.z * k })).find(q => !hzBad(q, 1.5)) ?? { x: l.c.x * 0.52, z: l.c.z * 0.52 }; }   // 지목되면 내 분신 쪽으로 빠져 다른 직선과 겹치지 않게
+      else if (ring) { const m = s.propById(ring.spots[0].mirror); g = { x: m.x * 0.7, z: m.z * 0.7 }; }   // 막지 못한 거울의 도넛: 거울 바로 앞
+      else if (s.t >= 53 && s.t < 60.05) { const km = s.keyMirror(); g = km ? { x: km.x * 0.36, z: km.z * 0.36 } : { x: -6.9, z: 4 }; }   // 거울 전: 0번 쪽에 모였다가 끌려가기 전에는 0번 쪽 거울 쪽에
+      else if (role === 'tank') { const nb = s.bots.reduce((a, b) => dist(b, p) < dist(a, p) ? b : a), d = dist(nb, p) || 1, aw = { x: p.x + (p.x - nb.x) / d * 3, z: p.z + (p.z - nb.z) / d * 3 }, k = Math.min(1, 10 / Math.hypot(aw.x, aw.z));
+        g = s.lure ? s.lureSpot() : s.mirrors().length ? s.markPos('0') : d < 5 ? { x: aw.x * k, z: aw.z * k } : Math.hypot(p.x, p.z) > 8 ? { x: p.x * 0.8, z: p.z * 0.8 } : { x: p.x, z: p.z }; }   // 탱커: 보스를 끌고 파티원에게서 떨어져 선다
+      else { const b = s.boss, d = dist(p, b) || 1; g = { x: b.x + (p.x - b.x) / d * 3.5, z: b.z + (p.z - b.z) / d * 3.5 }; }
+      if (!L) plan = null;
+      if (bad(p) || next(p) > 0.8) { let best = null; for (const r of [0.6, 1.2, 2, 3, 4, 5.5, 7, 9, 12, 15]) for (let k = 0; k < 32; k++) { const q = { x: p.x + Math.cos(k * Math.PI / 16) * r, z: p.z + Math.sin(k * Math.PI / 16) * r }; if (badM(q)) continue; q.c = r + 3 * next(q); if (!best || q.c < best.c) best = q; }
+        if (flee && !badM(flee) && dist(flee, p) + 3 * next(flee) <= (best?.c ?? Infinity) + 1) best = flee;   // 비슷하면 고른 자리를 유지(두 갈래 사이에서 흔들리지 않게)
+        if (best) g = flee = best; }
+      else { flee = null; if (g && D.some(x => inside(x, g))) g = null; }
+      let inp = { mx: 0, mz: 0 };
+      if (g && !bad(p) && dist(g, p) > 1.5) { const l = dist(g, p); for (let k = 0.5; k < l; k += 0.5) { const q = { x: p.x + (g.x - p.x) * k / l, z: p.z + (g.z - p.z) * k / l }; if (hzBad(q, 0.3)) { const w = pathStep(bfs(), g); if (w) g = w; break; } } }   // 곧은 길이 막히면 돌아간다
+      if (g) { const dx = g.x - p.x, dz = g.z - p.z, l = Math.hypot(dx, dz);
+        if (l > 0.15) { const a0 = Math.atan2(dz, dx); for (const da of [0, 0.3, -0.3, 0.6, -0.6, 1, -1, 1.4, -1.4, 1.9, -1.9, 2.5, -2.5]) { const a = a0 + da, q = { x: p.x + Math.cos(a) * Math.min(1.2, l), z: p.z + Math.sin(a) * Math.min(1.2, l) }; if (!bad(q) || (bad(p) && (!hzBad(q, 0.1) || hzBad(p, -0.05)))) { inp = { mx: Math.cos(a), mz: Math.sin(a) }; break; } } } }   // 피하는 중에도 지속 장판으로는 들어가지 않는다
+      s.step(0.05, inp);
+    }
+    return s;
+  };
+  for (const tri of ['A', 'B']) for (const role of ['dps', 'heal', 'tank']) {
+    const s = solve(role, tri), bad = s.log.filter(r => !r.ok);
+    assert.ok(s.log.some(r => r.ok && r.name.startsWith('회오리 원 1파')) && s.log.some(r => r.ok && r.name.startsWith('DD 얼음 창')), '1파 회오리를 0번 쪽 거울 앞에 놓고 그 회오리를 내 창으로 얼려야 한다');
+    console.log(bad.length ? 'FAIL' : 'PASS', `mirror-master 모범(${role}, 거울 ${tri})`, s.score(), bad.map(r => `${r.t} ${r.name}: ${r.msg}`));
+    assert.equal(s.score().ok, s.score().total);
+  }
+}
+
+// 거울 던전 새 유형 단위 시험
+{
+  const base = (events, extra = {}) => ({ title: 't', arena: { radius: 19.5 }, noCurtain: true, player: { speed: 6, start: [0, 0] }, boss: { pos: [0, 0], height: 2 }, botsMove: true, partySpots: [[3, 1], [-9, 6], [-2.5, -1], [-9, -6]], partyRoles: ['탱', '힐', '근딜', '원딜'], tankBot: 0, duration: 12, mirrorTri: 'A', seed: 1,
+    events: [{ t: 0, type: 'marks', pos: [[-8.75, 15.16], [-15.16, 8.75], [-17.5, 0]], labels: ['1', '0', '5'] }, { t: 0, type: 'mirrors', r: 25 }, ...events], ...extra });
+  const go = (s, q) => { const dx = q.x - s.player.x, dz = q.z - s.player.z; return Math.hypot(dx, dz) < 0.2 ? { mx: 0, mz: 0 } : { mx: dx, mz: dz }; };
+  // lance: 줄이 붙은 뒤 0번 쪽 거울 앞 회오리 바로 뒤에 서면 그 회오리가 얼고 거울이 막힌다. 막힌 거울은 mirrorCast에서 빠진다
+  const lanceEv = [{ t: 0, type: 'dropTornado', angles: [180, 45, 315], R: 13, r: 8, cast: 0.1, tr: 4, until: 30 }, { t: 0.5, type: 'lance', at: 'other', pick: 0.5, cast: 3, want: 'block', helpers: [] , botSkill: 0 }, { t: 3.6, type: 'mirrorCast', shape: 'line', cast: 2, name: '거울 직선' }];
+  let s = new Sim(base(lanceEv));
+  while (s.t < 3.55) { const L = s.lances[0], my = L?.tethers?.find(x => x.who === 'me'); s.step(0.05, my ? go(s, s.lanceSpot(my.c, L.keyT)) : { mx: 0, mz: 0 }); }
+  const key = s.keyMirror();
+  assert.ok(key.blocked && s.props.some(q => q.kind === 'ice' && s.inFront(key, q)), 'lance가 0번 쪽 거울 앞 회오리를 얼려 거울을 막아야 한다');
+  assert.ok(s.log.some(r => r.ok && r.msg.includes('막음')), `lance 판정 ${JSON.stringify(s.log)}`);
+  while (s.t < 3.7) s.step(0.05, { mx: 0, mz: 0 });
+  const mc = s.tele.find(x => x.kind === 'mirror');
+  assert.ok(mc && mc.all.length === 3 && mc.spots.length === 2 && s.visible().some(v => v.blockedBy), 'mirrorCast는 막힌 거울을 판정에서 빼고 "얼음이 막음"으로 보여야 한다');
+  console.log('PASS 거울 던전 lance·mirrorCast', s.log.map(r => r.msg));
+  // 반대로 가만히 있으면 거울이 열린 채 남는다
+  s = new Sim(base(lanceEv)); while (s.t < 3.55) s.step(0.05, { mx: 0, mz: 0 });
+  assert.ok(!s.keyMirror().blocked && s.log.some(r => !r.ok), '창을 맞추지 않으면 0번 쪽 거울이 열려 있어야 한다');
+  // footTornado: 내 원을 0번 쪽 거울 앞에 끌고 가 놓고 원이 멈추면 빠져나오면 성공, 그대로 서 있으면 자리 실패 + 휘말림
+  const footEv = [{ t: 0.5, type: 'footTornado', name: '회오리 원', withMe: true, n: 1, r: 4, cast: 2.5, lock: 0.6, tr: 4, grace: 1, until: 20, judgeKey: true }];
+  s = new Sim(base(footEv));
+  while (s.t < 5) { const f = s.tele.find(x => x.kind === 'foot'), km = s.keyMirror(); s.step(0.05, !km ? { mx: 0, mz: 0 } : f && !(f.trackUntil <= s.t) ? go(s, { x: km.x * 0.62, z: km.z * 0.62 }) : go(s, { x: km.x * 0.2, z: km.z * 0.2 })); }
+  assert.ok(s.log.length === 1 && s.log[0].ok && s.props.some(q => q.kind === 'tornado' && s.inFront(s.keyMirror(), q)), `footTornado 모범 ${JSON.stringify(s.log)}`);
+  s = new Sim(base(footEv)); while (s.t < 5) s.step(0.05, { mx: 0, mz: 0 });
+  assert.ok(s.log.some(r => !r.ok && r.msg.startsWith('거울 앞이 아님')) && s.log.some(r => r.name === '회오리에 휘말림' && !r.ok) && s.freezeUntil > 4, `footTornado 가만히 ${JSON.stringify(s.log)}`);
+  console.log('PASS 거울 던전 footTornado', s.log.map(r => r.msg.slice(0, 30)));
+  // aimLines: 고정된 뒤에는 대상이 움직여도 방향이 바뀌지 않는다
+  s = new Sim(base([{ t: 0.5, type: 'aimLines', name: '지목 직선', at: 'other', track: 2, vel: 45, delay: 1.5, w: 9.9 }]));
+  while (s.t < 1.5) s.step(0.05, { mx: 1, mz: 0 });
+  const before = s.aims[0].lines.find(l => l.who === 'me').dir; let moved = false;
+  while (s.t < 2.6) s.step(0.05, { mx: 0, mz: 1 });
+  const lockDir = s.aims[0].lines.find(l => l.who === 'me').dir;
+  while (s.t < 3.9) { s.step(0.05, { mx: 0, mz: 1 }); moved = true; }
+  assert.ok(s.aims.length && s.aims[0].locked && s.aims[0].lines.find(l => l.who === 'me').dir === lockDir && lockDir !== before && moved, 'aimLines는 고정 전에는 따라오고 고정 뒤에는 방향이 그대로여야 한다');
+  assert.ok(s.tele.some(x => x.locked && x.shape === 'multi' && x.spots.length === 3), 'aimLines 확정 뒤 직선 3줄 판정 예고');
+  console.log('PASS 거울 던전 aimLines 고정');
+  // drag: 가장 가까운 거울 쪽 가장자리(r17)로 끌려가고, 그동안 움직일 수 없다
+  s = new Sim(base([{ t: 0.5, type: 'drag', name: '끌어당김', r: 6, cast: 1, pull: 1.5, lock: 2, edge: 17 }], { player: { speed: 6, start: [-3, 0.5] } }));
+  while (s.t < 2.3) s.step(0.05, { mx: 0, mz: 0 });
+  assert.ok(s.player.drag && s.player.y > 0, '끌려가는 동안 공중에 떠 있어야 한다');
+  while (s.t < 3.4) s.step(0.05, { mx: 1, mz: 0 });
+  const pr = Math.hypot(s.player.x, s.player.z), pa = Math.atan2(s.player.z, s.player.x) * 180 / Math.PI;
+  assert.ok(!s.player.drag && Math.abs(pr - 17) < 0.3 && Math.abs(Math.abs(pa) - 180) < 5 && s.log.some(r => r.ok && r.msg.includes('끌려감')), `drag 뒤 위치 r${pr.toFixed(1)} ${pa.toFixed(0)}°`);
+  console.log('PASS 거울 던전 drag', pr.toFixed(1), pa.toFixed(0));
+  // 마스터 추정판 변형이 적용된다
+  const { applyVariant } = await import('./engine.js');
+  const m = applyVariant(JSON.parse(fs.readFileSync(new URL('./data/mirror-master.json', import.meta.url))), 'master');
+  assert.ok(m.title.includes('마스터') && m.events.some(e => e.failFreeze) && !m.events.some(e => e.id === 'dd-mirror-line'));
+  console.log('PASS 거울 던전 마스터 변형');
 }
 
 // 시즌4 마스터 던전 황폐한 정원: 색 맞추기 웅덩이·구슬 운반·넉백·보이드 스카 순서·파동 점프

@@ -30,7 +30,7 @@ export class Fx {
   clear() { for (const i of this.insts) if (i.group) this.scene.remove(i.group); this.insts = []; }
   build(inst, def) {
     const g = new THREE.Group(); g.position.set(inst.x, inst.y ?? 0, inst.z); g.rotation.y = inst.yaw;
-    g.scale.setScalar(inst.scale ?? 1);
+    g.scale.setScalar(inst.scale ?? 1); if (inst.scl) g.scale.set(...inst.scl);   // scl: [가로, 높이, 앞뒤] 따로 맞춤(직선 길이·폭)
     const n = def.emitters.length, off = inst.center ? [def.emitters.reduce((a, e) => a + e.pos[0], 0) / n, def.emitters.reduce((a, e) => a + e.pos[2], 0) / n] : [0, 0];
     g.parts = def.emitters.map(e => {
       const mat = { map: this.texture(e.tex), color: new THREE.Color(e.color[0], e.color[1], e.color[2]), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false };

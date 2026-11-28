@@ -1,62 +1,101 @@
 {
  "id": "mirror-master",
- "title": "시즌4 마스터 던전 · 거울 속의 심판 — 안티 이매진・보이스",
- "notes": "시즌4 마스터 던전 「거울 속의 심판」(던전 6594) 막보스. 판정 모양·크기는 한섭 클라 스킬 데이터, 거울 기믹의 대처는 하드 공략 영상의 화면 자막(탱커가 보스를 0번·1번·5번 표식으로 유도하는 것이 핵심). 첫 거울은 얼음으로 막는 방법, 둘째 거울은 얼음 없이 거울 앞에서 도넛을 넘기는 방법으로 돈다. 탱커 직업이면 보스가 나를 따라오고 유도할 자리가 표시된다. 패턴 순서와 시각, 표식 0·1·5의 자리, 회오리·분신의 자리, 넉백 거리, 거울 직선의 방향은 추정이다. 영상에서 확인한 것은 격자 베기(던전 타이머 2:33), 분산 원(2:49), 넉백과 회오리(2:55~3:05), 거울 직선·도넛(3:27~3:32)뿐이다. 보스 모델은 전용 모델을 뽑지 못해 얼음 창 직업 모델로 대신했다. 마스터 단계별 수식어와 길목(마법사 3명) 구간은 없다",
+ "title": "시즌4 던전 · 거울 속의 심판(하드) — 안티 이매진・보이스",
+ "introNotes": true,
+ "notes": "거울 속의 심판 하드 막보스(약 125초). 패턴은 체력이 아니라 전투 시간으로 나온다고 보고, 세 공략 영상(kanbatch·Layla·takumi)에서 1초 안으로 맞은 시각을 썼습니다. 판정 크기·동작·이펙트는 한섭 클라 데이터(1.0.46215)에서 읽은 값입니다.\n핵심: ① 33초 분신 3체가 가까운 사람에게 줄을 겁니다. 줄이 붙으면 분신 → 나 → 회오리가 한 줄이 되게, 회오리 바로 뒤(분신 쪽 4~7m)에 서면 창이 회오리를 얼립니다. ② 54초 탱커가 보스를 0번 쪽으로 데려가 파티가 모입니다. 58.5초 거울 3장이 바깥 허공에 서고 → 전원이 가까운 거울 쪽으로 끌려가고 → 나와 파티원 둘의 발밑에 회오리 원이 붙습니다(2파는 무작위 3명). 내 원을 1·0·5 가운데 0번에 가까운 거울 앞(거울과 가운데를 잇는 선 위)까지 끌고 가 놓고, 원이 멈추면(터진 뒤 1초 안까지) 빠져나와야 휘말리지 않습니다. 이어 분신 줄이 붙으면 분신 → 나 → 내 회오리가 한 줄이 되게 서서 창으로 얼려 그 거울을 막습니다(파티원 둘이 나머지 두 거울을 맡음). 막으면 탱커가 보스를 0번으로, 못 막으면 거울 앞 표식(1번 또는 5번)으로 데려가 도넛을 거울 바로 앞에서 넘긴 뒤 0번으로. ③ 거울 직선·도넛은 즉사급이니 반드시 피합니다. ④ 지목 직선은 조준 3초 → 약한 폭발로 방향 확정 → 1.5초 뒤 강타.\n정답 자리는 기본으로 표시하지 않습니다. 판정 기록에 왜 성공·실패했는지 나옵니다. 주소에 &hint=1을 붙이면 정답 자리가 초록으로 보이는 연습 모드, &mirror=A|B로 거울 자리를 고정합니다.\n확인한 것: 시각(영상), 판정 모양·크기·즉사 여부, 보스·분신 동작 클립, 분신·큰 원의 배치 좌표(클라), 거울·회오리·얼음의 생김새(영상).\n추정: 표식 1·0·5의 자리와 거울 3장 가정(영상에는 한 화면에 1장만 보임), 거울이 삼각형 A/B 중 하나라는 해석, 줄 대상 규칙(가까운 사람, 후보는 나와 줄 담당 파티원 둘로 줄임), 얼음이 거울을 막는 범위(거울 앞 14m·폭 ±4m), 끌어당김 거리·시간, 발밑 회오리의 원 크기·예고·유예·지속 시간, 지화·십자 베기·탱버 반복 시각, 분신 직선 폭(×2.0 배율).\n실제와 다르게 줄인 것: 대상 지정의 무작위성(쉐어·지목은 무작위지만 내 줄은 항상 붙음), 넉백 없음(창 돌진은 이동만), 끌어당김은 모두 같은 세기, 파티원은 정해진 규칙으로만 움직임.",
  "noCurtain": true,
+ "teleStyle": "ingame",
+ "botsMove": true,
+ "botsAvoidHazards": true,
+ "keyMark": "0",
+ "mirrorFront": {
+  "len": 14,
+  "w": 4,
+  "src": "estimate(거울에서 가운데 쪽 14m 안, 거울–가운데 선에서 4m 안에 얼음이 있으면 막힘)"
+ },
+ "lanceGap": 1.5,
  "arena": {
-  "radius": 20,
-  "model": "arena_boyce.glb",
+  "radius": 19.5,
+  "model": "arena_boyce_hd.glb",
+  "modelFallback": "arena_boyce.glb",
   "clipY": 10,
-  "src": "measured(씬 scenes/dng_branch_6591_boyce, 보스 배치 (190, 93, 0)) + estimate(반경 20m: 반쪽 베기 한 칸의 폭 20m에서)"
+  "sky": {
+   "bg": "#f0ad7c",
+   "fog": "#7d6877",
+   "hemi": "#e9e6f5",
+   "ground": "#8f8aa6",
+   "hemiI": 1.5,
+   "sun": "#ffd2a6",
+   "sunI": 1.0,
+   "sunDir": [
+    -0.557,
+    0.831,
+    0
+   ],
+   "image": "sky_boyce.jpg",
+   "fogNear": 150,
+   "fogFar": 600,
+   "src": "table(notes/assets.md 5절 주광 (1.0,0.534,0.1)×2.0·방향, 환경광 위/아래, 거리 안개 (0.059,0.082,0.2) 500m, 하늘 그림은 합성본) + estimate(주광 세기·환경광은 영상의 연회색·연보라 바닥에 맞춰 낮춤: 클라 값 그대로면 바닥이 갈색으로 보임)",
+   "bgI": 0.85
+  },
+  "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 바닥 dng_branch_6591_boyce_bossland 반지름 약 19.5m, 진입 (−15,0) 씬 → sim (15,0) + video(kan 8절·layla 5절 주황 노을 하늘, 거울 뒤 회색)"
  },
  "player": {
-  "speed": 6.0,
+  "speed": 6,
   "dashDist": 8,
   "dashCd": 3,
   "dashIframe": 0.4,
   "start": [
-   0,
-   9
+   13,
+   0
   ],
-  "src": "레이드 시나리오와 같은 값"
+  "src": "다른 시나리오와 같은 값, 시작은 진입 지점 앞"
  },
  "boss": {
   "pos": [
    0,
    0
   ],
-  "height": 2.7,
+  "face": 0,
+  "height": 2.4,
   "scale": 1.5,
-  "model": "pc_boyce.glb",
-  "src": "table(몬스터 34000 博伊斯-冰之狂想曲BOSS, 모델 배율 1.5) + estimate(전용 모델 대신 얼음 창 직업 모델)",
-  "reach": 3.5,
-  "speed": 6,
+  "model": "boss_boyce.glb",
+  "reach": 2.5,
+  "speed": 4,
   "turn": 240,
+  "followAggro": true,
+  "jumpH": 3,
+  "cloneScale": 2,
+  "cloneY": 1,
   "anims": {
-   "idle": "as_f_boyce-01_fidle",
-   "walk": "as_f_boyce-01_frun",
-   "slash": "as_f_boyce-01_attack04",
-   "cast": "as_f_boyce-01_skill02",
-   "ult": "as_f_boyce-01_skill_ult01"
+   "idle": "as_wpnpc_m_base_boyce_idle",
+   "walk": "as_wpnpc_m_base_boyce_fwalk_f"
   },
-  "animSrc": "직업 동작으로 대신함"
+  "auto": {
+   "clips": [
+    "as_f_boyce-01_attack01",
+    "as_f_boyce-01_attack03"
+   ],
+   "every": 2
+  },
+  "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 몬스터 34000 모델 36050 배율 1.5, 분신 36052 배율 2.0, 평타 3400000·01 attack01·attack03(2.0s) + estimate(걷기 4m/s·근접 2.5m)"
  },
  "partySpots": [
   [
-   0,
-   -5
+   3,
+   1
   ],
   [
-   5,
-   7
+   -9,
+   6
   ],
   [
-   -5,
-   7
+   -2.5,
+   -1
   ],
   [
-   -3,
-   4
+   -9,
+   -6
   ]
  ],
  "partyRoles": {
@@ -80,91 +119,297 @@
   ]
  },
  "tankBot": 0,
- "partySrc": "5인 파티. 파티원은 고정 자리 표식",
+ "partySrc": "5인 파티. 파티원은 역할별 대형으로 보스를 따라 움직이고 예고 장판·지속 장판을 피한다",
  "events": [
   {
    "t": 0,
    "type": "marks",
    "pos": [
     [
-     17,
+     -8.75,
+     15.16
+    ],
+    [
+     -15.16,
+     8.75
+    ],
+    [
+     -17.5,
      0
-    ],
-    [
-     0,
-     -17
-    ],
-    [
-     0,
-     17
     ]
    ],
    "labels": [
-    "0",
     "1",
+    "0",
     "5"
    ],
-   "src": "guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 + estimate(표식 자리: 1번과 5번은 서로 맞은편, 0번은 두 거울에서 25m 넘게 떨어진 가장자리)"
+   "colors": [
+    "#f2cc60",
+    "#ff5fd2",
+    "#b07cff"
+   ],
+   "src": "video(kan 3:38 핀 1·0·5, 1 노랑·0 분홍·5 보라) + estimate(자리: r17.5, 1=θ120°·0=θ150°·5=θ180°(거울 꼭짓점 방향과 맞춘 해석))"
+  },
+  {
+   "t": 0,
+   "type": "say",
+   "text": "「신념을 위해, 지키기 위해…… 나는 한때 그것들을 믿었습니다.」",
+   "dur": 3.5,
+   "src": "video(kan 3:40, layla 2:43)"
+  },
+  {
+   "t": 4,
+   "type": "say",
+   "text": "「하지만 이번엔…… 내가 모든 걸 끝내기로 하겠습니다!」",
+   "dur": 3.5,
+   "src": "video(kan 3:44, layla 2:47)"
+  },
+  {
+   "t": 5,
+   "type": "buster",
+   "name": "도약 추격(어그로 대상 원 2m)",
+   "r": 2,
+   "cast": 1,
+   "chevron": false,
+   "fx": "chase",
+   "move": {
+    "to": "aggro",
+    "mode": "jump",
+    "at": 0.73,
+    "dur": 0.25,
+    "stop": 1.5
+   },
+   "anim": [
+    "as_f_boyce-01_attack01air_start",
+    {
+     "clip": "as_f_boyce-01_attack01air_loop",
+     "dur": 0.4
+    },
+    "as_f_boyce-01_attack01air_end"
+   ],
+   "hold": 2.7,
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400002 追击 원 r2.0, 대상 위치로 0.25초 이동, attack01air_start·loop·end + estimate(시각 5초, 예고 1초)"
   },
   {
    "t": 12,
-   "type": "rects",
-   "name": "반쪽 베기 1타(대각 두 칸)",
-   "rects": [
+   "type": "bossAct",
+   "name": "창 돌진(어그로 대상에게 — 판정 없음)",
+   "move": {
+    "to": "aggro",
+    "mode": "dash",
+    "at": 0.8,
+    "dur": 1,
+    "stop": 1.5
+   },
+   "anim": [
+    "as_f_boyce-01_spskill02_start",
+    "as_f_boyce-01_spskill02_loop",
+    "as_f_boyce-01_spskill02_end",
+    "as_f_boyce-01_attack01air_start",
+    {
+     "clip": "as_f_boyce-01_attack01air_loop",
+     "dur": 0.4
+    },
+    "as_f_boyce-01_attack01air_end"
+   ],
+   "hold": 4.5,
+   "fxList": [
+    {
+     "name": "boyce_spskill02_release_hand",
+     "at": "boss"
+    },
+    {
+     "name": "boyce_jumpattack_release",
+     "at": "boss",
+     "t": 1.8
+    }
+   ],
+   "src": "video(kan 3:52 창 돌진) + table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400013 三连吹风 대상 쪽 1초 이동(1.5m 앞에서 멈춤), spskill02·attack01air + estimate(뜻·넉백 생략)"
+  },
+  {
+   "t": 13,
+   "type": "phase",
+   "name": "Frost Kaleidoscope",
+   "label": "Frost Kaleidoscope (서리 만화경)",
+   "dur": 17,
+   "src": "video(layla 2:56 타이머 00:17, takumi)"
+  },
+  {
+   "t": 13,
+   "type": "bossAct",
+   "name": "성궤(星轨) — 분신 2체 등장",
+   "anim": [
+    "as_f_boyce-01_spskill07_start",
+    "as_f_boyce-01_spskill07_loop",
+    "as_f_boyce-01_spskill07_end02"
+   ],
+   "hold": 3.3,
+   "fxList": [
+    {
+     "name": "boyce_spskill07_release_hand",
+     "at": "boss"
+    },
+    {
+     "name": "boyce_spskill02_release",
+     "at": "boss"
+    },
+    {
+     "name": "boyce_spskill07_360_ground",
+     "at": "boss",
+     "t": 0.5
+    },
+    {
+     "name": "boyce_spskill07_360_body",
+     "at": "boss",
+     "t": 0.5
+    }
+   ],
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400005 星轨 spskill07_start·loop·end02, 이펙트 순서 + video(layla 2:56)"
+  },
+  {
+   "t": 13,
+   "type": "clones",
+   "at": [
     [
-     10,
-     10,
-     20,
-     20
+     5,
+     25
     ],
     [
-     -10,
-     -10,
-     20,
-     20
+     -25,
+     5
     ]
    ],
-   "cast": 3.6,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400022 半场刀 직사각형 40m×20m 두 장(대각), 타격 3.6초 + guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 바닥에 격자 장판(2:33)",
-   "fx": "quad",
-   "anim": "slash"
+   "faces": [
+    -90,
+    0
+   ],
+   "dur": 8,
+   "clip": [
+    {
+     "clip": "as_f_boyce-01_attack01air_end"
+    },
+    {
+     "clip": "as_f_boyce-01_spskill02_start"
+    },
+    {
+     "clip": "as_f_boyce-01_spskill02_loop",
+     "dur": 4.67
+    },
+    "as_f_boyce-01_spskill02_end"
+   ],
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 분신 34001 그룹 100793 씬 (−5,25)·(25,5) → sim (5,25)·(−25,5), 안쪽을 봄 + estimate(이 단계에 나오는 그룹·분신 수)"
   },
   {
    "t": 14,
-   "type": "rects",
-   "name": "반쪽 베기 2타(나머지 두 칸)",
-   "rects": [
-    [
-     -10,
-     10,
-     20,
-     20
-    ],
-    [
-     10,
-     -10,
-     20,
-     20
-    ]
+   "type": "stackOn",
+   "name": "쉐어(파티원 한 명에게 원 3m — 같이 맞기)",
+   "r": 3,
+   "cast": 4,
+   "puddle": {
+    "r": 4,
+    "dur": 8,
+    "tick": 1,
+    "name": "쉐어 뒤 얼음 장판"
+   },
+   "fx": "share",
+   "anim": [
+    "as_f_boyce-01_spskill07_start",
+    "as_f_boyce-01_spskill07_loop",
+    "as_f_boyce-01_spskill07_end"
    ],
-   "cast": 3.6,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400022 2단계 나머지 대각 + estimate(1타와의 간격 2초)",
-   "fx": "quad"
+   "hold": 2.5,
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400011 分摊点名 spskill07_start·loop·end · 3400053 원 3m → t1.0부터 원 4m 지속 + video(kan 3:54 금빛 고리) + estimate(예고 4초, 장판 8초, 대상은 무작위 파티원)"
   },
   {
-   "t": 22,
-   "type": "spread",
-   "name": "분산 지목(파티에서 떨어지기)",
-   "r": 5,
-   "cast": 3,
-   "color": "yellow",
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400010 分散点名 · 3400052 원 반경 2m, 타격 1.58초 + estimate(떨어질 거리 5m·예고 3초)",
-   "fx": "ice"
-  },
-  {
-   "t": 28,
+   "t": 17,
    "type": "shapes",
-   "name": "월환(보스 둘레 고리 — 보스에 붙거나 멀리)",
+   "name": "성궤 분신 직선 2줄(분신 자리에서 안쪽으로 폭 9.9m)",
+   "spots": [
+    {
+     "shape": "line",
+     "a": {
+      "x": 5,
+      "z": 25
+     },
+     "b": {
+      "x": 5,
+      "z": -75
+     },
+     "w": 9.9
+    },
+    {
+     "shape": "line",
+     "a": {
+      "x": -25,
+      "z": 5
+     },
+     "b": {
+      "x": 75,
+      "z": 5
+     },
+     "w": 9.9
+    }
+   ],
+   "cast": 3,
+   "fx": "cloneLine",
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400006 星轨分身射线 직사각형 100×7.4(×1.5) 또는 133×9.9(×2.0), 예고 yujing_juxing_1 + estimate(시각, 폭은 ×2.0 쪽, 예고 3초)"
+  },
+  {
+   "t": 20,
+   "type": "buster",
+   "name": "탱버(어그로 대상 원 3m, 머리 위 V)",
+   "r": 3,
+   "cast": 2,
+   "fx": "buster",
+   "anim": [
+    "as_f_boyce-01_skill02"
+   ],
+   "hold": 3,
+   "src": "video(kan 4:00~4:02 탱커 위 주황 V + 발밑 빨간 원, takumi 143.5) + table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400003 死刑 skill02(3.0s) · 3400051 원 3m + estimate(예고 2초)"
+  },
+  {
+   "t": 23,
+   "type": "sectors",
+   "name": "십자 베기 1타(보스 앞·뒤 부채꼴)",
+   "r": 28.8,
+   "half": 45,
+   "dirs": [
+    90,
+    270
+   ],
+   "cast": 2,
+   "rel": true,
+   "fx": "cross",
+   "anim": [
+    "as_f_boyce-01_spskill02_start",
+    "as_f_boyce-01_spskill02_loop",
+    "as_f_boyce-01_spskill02_end",
+    "as_f_boyce-01_spskill07_start",
+    "as_f_boyce-01_spskill07_loop",
+    "as_f_boyce-01_spskill07_end02"
+   ],
+   "hold": 3.6,
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400007 星轨前后左右刀 부채꼴 r28.8·90° 앞뒤 → 좌우, 동작 spskill02→spskill07 + estimate(시각 23초, 예고 2초)"
+  },
+  {
+   "t": 23,
+   "type": "sectors",
+   "name": "십자 베기 2타(보스 좌·우 부채꼴)",
+   "r": 28.8,
+   "half": 45,
+   "dirs": [
+    0,
+    180
+   ],
+   "cast": 2.4,
+   "rel": true,
+   "fx": "cross",
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400007 좌우 + estimate(1타 0.4초 뒤)"
+  },
+  {
+   "t": 26,
+   "type": "shapes",
+   "name": "월환(보스 둘레 고리 6~16m — 보스에 붙거나 멀리)",
    "spots": [
     {
      "shape": "ring",
@@ -174,779 +419,1051 @@
      "rOut": 16
     }
    ],
-   "cast": 3,
+   "cast": 2,
    "rel": true,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400021 月环 고리 안 6m ~ 밖 16m, 타격 0.7초 + estimate(예고 3초)",
-   "fx": "ring",
-   "anim": "cast"
+   "fx": "moon",
+   "anim": [
+    "as_f_boyce-01_spskill07_start",
+    "as_f_boyce-01_spskill07_loop",
+    "as_f_boyce-01_spskill07_end02"
+   ],
+   "hold": 2.6,
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400021 月环 고리 6~16m st1 t0.70, spskill07, endlesswinter_ground2 + video(kan 4:06 파란 구체) + estimate(대응·예고 2초)"
   },
   {
-   "t": 34,
-   "type": "aoe",
-   "kind": "show",
-   "name": "거울 등장(1번 가장자리)",
-   "spots": [
+   "t": 28,
+   "type": "dropTornado",
+   "name": "가장자리 큰 원 2개(터진 자리에 흰 회오리)",
+   "angles": [
+    90,
+    270
+   ],
+   "R": 13,
+   "r": 8,
+   "cast": 4,
+   "tr": 4,
+   "until": 42,
+   "iceUntil": 56,
+   "fx": "edge",
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400054 DD场边大圈 원 8m t4.0 · 3400055 회오리 원 4m t1.0부터 지속 + video(kan 4:08~ 흰 회오리, layla 3:05~3:24) + estimate(자리 θ90°·270°, 42초까지)"
+  },
+  {
+   "t": 33,
+   "type": "phase",
+   "name": "Ice Rhapsody",
+   "label": "Ice Rhapsody (얼음 광시곡)",
+   "dur": 19,
+   "src": "video(layla 3:16 타이머 00:19)"
+  },
+  {
+   "t": 33,
+   "type": "bossAct",
+   "name": "분신 소환",
+   "anim": [
+    "as_f_fz-01_skill04_target"
+   ],
+   "hold": 3,
+   "fxList": [
+    {
+     "name": "waterstaff_feature_6",
+     "at": "boss"
+    },
+    {
+     "name": "waterstaff_feature_7",
+     "at": "boss",
+     "t": 0.5
+    }
+   ],
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400009 召唤普通分身 as_f_fz-01_skill04_target(3.0), waterstaff_feature_6·7"
+  },
+  {
+   "t": 33,
+   "type": "lance",
+   "name": "얼음 창 연습(줄이 붙으면 창이 회오리를 지나게 서기)",
+   "at": "B",
+   "cast": 5.5,
+   "pick": 1.5,
+   "want": "freeze",
+   "botSkill": 0,
+   "dur": 9,
+   "clip": [
+    {
+     "clip": "as_f_boyce-01_attack01air_end"
+    },
+    {
+     "clip": "as_f_boyce-01_spskill02_start"
+    },
+    {
+     "clip": "as_f_boyce-01_spskill02_loop",
+     "dur": 3.17
+    },
+    "as_f_boyce-01_spskill02_end"
+   ],
+   "src": "video(kan 4:16~4:20 분신 3체·흰 광선, layla 3:19.5~3:24) + table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400008 普通分身冰枪 st1 3.5초·st2 2.0초 추적, 분신 34002 + estimate(삼각형 B 꼭짓점, 줄 1.5초 뒤 확정, 파티원 둘은 줄만 받고 회오리는 내가 얼림)"
+  },
+  {
+   "t": 36,
+   "type": "rects",
+   "name": "반쪽 베기 1타(대각 두 칸)",
+   "rects": [
     [
-     0,
+     -10,
+     20,
+     20,
+     40
+    ],
+    [
+     10,
      -20,
-     3
+     20,
+     40
     ]
    ],
-   "cast": 26,
-   "color": "blue",
-   "src": "guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 + estimate(1번·5번 자리)"
-  },
-  {
-   "t": 34.5,
-   "type": "knock",
-   "name": "삼연 바람(넉백 — 보스에 붙어 가장자리로 밀리지 않기)",
-   "at": [
-    0,
-    0
+   "cast": 3.6,
+   "fx": "half",
+   "anim": [
+    "as_f_boyce-01_spskill02_start",
+    "as_f_boyce-01_spskill02_loop",
+    "as_f_boyce-01_spskill02_end",
+    "as_f_boyce-01_spskill02_start",
+    "as_f_boyce-01_spskill02_loop",
+    "as_f_boyce-01_spskill02_end"
    ],
-   "push": 10,
-   "cast": 3,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400013 三连吹风 · 3400017 거울 넉백 + guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 넉백 뒤 원 장판 자리에 얼음 회오리가 생긴다 + estimate(10m)",
-   "fx": "wind",
-   "anim": "cast"
+   "hold": 6.3,
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400022 半场刀 40×20 st1 (x+10,z+20)·(x−10,z−20) t3.6 → sim x 뒤집음 + video(kan 4:16 붉은 칸 + 주황 격자) + estimate(전투장 축 기준)"
   },
   {
    "t": 38,
-   "type": "safe",
-   "name": "회오리 놓기(이번에는 얼음으로 막는다 — 내 원을 거울 앞에)",
-   "spots": [
+   "type": "rects",
+   "name": "반쪽 베기 2타(나머지 두 칸)",
+   "rects": [
     [
-     0,
-     -11
-    ]
-   ],
-   "r": 4,
-   "cast": 4,
-   "color": "green",
-   "label": "놓을 자리",
-   "okMsg": "정한 자리에 회오리를 놓음",
-   "failMsg": "회오리가 엉뚱한 자리에 생김",
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400054 가장자리 큰 원 반경 8m, 4.0초 · 3400055 회오리 반경 4m + guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 + estimate(자리)"
-  },
-  {
-   "t": 43,
-   "type": "safe",
-   "name": "분신의 얼음 창(줄이 내게 붙음 — 회오리 뒤, 거울 쪽에 서서 창이 회오리를 지나가게)",
-   "spots": [
-    [
-     0,
-     -17.2
-    ]
-   ],
-   "r": 2.3,
-   "cast": 5,
-   "color": "blue",
-   "label": "창 받을 자리",
-   "okMsg": "얼음 창이 회오리를 얼려 거울 앞을 막음",
-   "failMsg": "창이 회오리를 지나지 않아 거울이 열려 있음",
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400008·3400056 분신 얼음 창 + guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 분신에서 줄이 이어지고 얼음 창이 대상에게 날아간다, 창이 닿으면 회오리가 얼어 거울 공격을 막는다 + estimate(자리)",
-   "fx": "lance"
-  },
-  {
-   "t": 43.5,
-   "type": "hazards",
-   "name": "얼음 회오리(닿으면 지속 피해)",
-   "spots": [
-    [
-     0,
-     -11,
-     4
-    ]
-   ],
-   "dur": 22,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400059 회오리 반경 4m, 1초마다 피해 + estimate(원이 터지고 1.5초 뒤 생김)",
-   "fxList": [
-    {
-     "name": "boyce_mimic_skill04_iceball",
-     "at": [
-      0,
-      -11
-     ],
-     "dur": 22
-    }
-   ]
-  },
-  {
-   "t": 48.2,
-   "type": "bossWalk",
-   "notRole": "tank",
-   "move": {
-    "to": [
-     13,
-     0
-    ],
-    "mode": "walk",
-    "dur": 4
-   },
-   "botsTo": {
-    "0": [
-     16.5,
-     -2
-    ],
-    "1": [
-     10,
-     4
-    ],
-    "2": [
-     10,
-     -4
-    ],
-    "3": [
-     8,
-     1
-    ]
-   },
-   "src": "guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 + estimate(유도 시각·자리)"
-  },
-  {
-   "t": 48.2,
-   "type": "safe",
-   "forRole": "tank",
-   "name": "보스를 0번으로 유도(거울은 얼음이 막았다)",
-   "spots": [
-    [
-     16.25,
-     0.0
-    ]
-   ],
-   "r": 4,
-   "cast": 5.5,
-   "color": "green",
-   "label": "유도할 자리",
-   "okMsg": "보스를 제자리로 유도",
-   "failMsg": "보스를 유도하지 못해 근딜이 거울 공격에 노출됨",
-   "src": "guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 + estimate(탱커가 서야 하는 자리)"
-  },
-  {
-   "t": 49,
-   "type": "aoe",
-   "kind": "show",
-   "name": "거울 도넛(얼음 기둥이 막음)",
-   "spots": [
-    [
-     0,
+     -10,
      -20,
-     10
+     20,
+     40
+    ],
+    [
+     10,
+     20,
+     20,
+     40
     ]
    ],
-   "cast": 3,
-   "color": "blue",
-   "src": "guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 "
+   "cast": 3.6,
+   "fx": "half",
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400022 st2 (x+10,z−20)·(x−10,z+20) + estimate(1타와 간격 2초)"
   },
   {
-   "t": 53,
-   "type": "shapes",
-   "name": "거울 직선(거울에서 가로지르는 광선 — 0번 쪽으로 피하기)",
-   "spots": [
-    {
-     "shape": "line",
-     "a": {
-      "x": 0,
-      "z": -20
-     },
-     "b": {
-      "x": 0,
-      "z": 20
-     },
-     "w": 10
-    }
-   ],
-   "cast": 3.5,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400057 镜子分身射线 직사각형 100m×10m + guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 + estimate(방향은 맞은편 거울 자리 쪽, 예고 3.5초)",
-   "fx": "beam"
-  },
-  {
-   "t": 58.5,
-   "type": "bossWalk",
-   "notRole": "tank",
+   "t": 44,
+   "type": "bossAct",
+   "name": "가운데로 복귀",
    "move": {
     "to": "home",
-    "mode": "walk",
-    "dur": 3
+    "mode": "jump",
+    "at": 0.73,
+    "dur": 0.25
    },
-   "src": "estimate(거울이 끝나면 가운데로 돌아옴)"
+   "anim": [
+    "as_f_boyce-01_attack01air_start",
+    {
+     "clip": "as_f_boyce-01_attack01air_loop",
+     "dur": 0.4
+    },
+    "as_f_boyce-01_attack01air_end"
+   ],
+   "hold": 2.7,
+   "fxList": [
+    {
+     "name": "boyce_jumpattack_release",
+     "at": "boss",
+     "t": 0.73
+    }
+   ],
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400026 普通回场中 0.25초 이동, attack01air + estimate(시각)"
+  },
+  {
+   "t": 48,
+   "type": "shapes",
+   "name": "구연환(가운데 원 8m)",
+   "spots": [
+    {
+     "shape": "circle",
+     "x": 0,
+     "z": 0,
+     "r": 8
+    }
+   ],
+   "cast": 4,
+   "fx": "nine",
+   "anim": [
+    "as_f_boyce-01_spskill07_start",
+    "as_f_boyce-01_spskill07_loop",
+    "as_f_boyce-01_spskill07_end02"
+   ],
+   "hold": 4.2,
+   "fxList": [
+    {
+     "name": "boyce_spskill07_360_ground",
+     "at": [
+      0,
+      0
+     ],
+     "t": 4
+    }
+   ],
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400018 九连环 spskill07 · 3400069 가운데 원 8m t4.0, endlesswinter_ground1 + video(kan 4:30~4:32 큰 빨간 원 → 둘레 흰 얼음 결정 벽)"
+  },
+  {
+   "t": 57,
+   "type": "say",
+   "text": "「——…… 진정한 내가 되기 위해!」",
+   "dur": 2.5,
+   "src": "video(kan 4:36, layla 3:40)"
+  },
+  {
+   "t": 58,
+   "type": "dim",
+   "dur": 0.6,
+   "src": "video(kan 4:38 흑백 컷인) + estimate(어두운 화면으로 대신함)"
+  },
+  {
+   "t": 54,
+   "type": "botsWalk",
+   "to": {
+    "tank": [
+     -7.79,
+     4.5
+    ]
+   },
+   "src": "video(kan 4:45~4:48 끌려간 뒤 보스가 1번 핀 옆) + estimate(거울 전에 탱커가 보스를 0번 쪽(θ150°, r9)으로)"
+  },
+  {
+   "t": 54,
+   "type": "hintSpot",
+   "forRole": "tank",
+   "at": [
+    -7.79,
+    4.5
+   ],
+   "dur": 6,
+   "name": "보스를 0번 쪽으로(연습 모드)",
+   "src": "estimate(탱커 안내, &hint=1에서만)"
   },
   {
    "t": 58.5,
-   "type": "botsHome",
-   "src": "estimate"
+   "type": "mirrors",
+   "r": 25,
+   "helperR": 4,
+   "src": "estimate(줄 담당 파티원 둘이 다른 두 거울 쪽에 미리 섬) + video(kan 4:39, layla 3:41.5 거울 등장) + table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 거울 모습 = 버프 884827 skill08_icewall·_01, 반지름 25m 육각형 꼭짓점 + estimate(3장, 삼각형 A·B 중 무작위)"
   },
   {
-   "t": 60,
-   "type": "aoe",
-   "name": "사형(탱버 — 탱커는 전투장 가운데 쪽에 버리기)",
-   "spots": [
-    [
-     0,
-     -6,
-     4.5
-    ]
+   "t": 58.5,
+   "type": "sky",
+   "bg": "#7f8794",
+   "fog": "#5c6270",
+   "hemi": "#b4bcc8",
+   "ground": "#3a3f48",
+   "hemiI": 0.75,
+   "sun": "#c9d1dc",
+   "sunI": 0.8,
+   "img": false,
+   "dur": 1.5,
+   "src": "video(layla 3:41 하늘이 회색으로, 조명 어두워짐) + estimate(색 값 — 씬에 거울 전용 하늘 설정 없음(assets.md 5절))"
+  },
+  {
+   "t": 59,
+   "id": "dd-drag",
+   "type": "drag",
+   "name": "끌어당김(발밑 큰 원 — 가까운 거울 쪽으로, 회피 불가)",
+   "r": 6,
+   "cast": 1,
+   "pull": 1.5,
+   "lock": 1.5,
+   "edge": 17,
+   "fx": "drag",
+   "src": "video(layla 3:41.5 발밑 큰 빨간 원 → 3:45.5 흰 회오리에 휘말려 공중 → 3:48 착지, 스킬 잠김) + 길드원 설명(거울 → 끌려감 → 회오리 2번 → 줄 순서) + estimate(예고 1초, 가장자리 r17까지 1.5초, 잠김 61.5초까지, 전원 대상)"
+  },
+  {
+   "t": 61.5,
+   "type": "botsWalk",
+   "to": {
+    "tank": null
+   },
+   "src": "estimate(탱커 파티원 자리 잡기 끝)"
+  },
+  {
+   "t": 61.5,
+   "id": "dd-foot1",
+   "type": "footTornado",
+   "name": "회오리 원 1파(내 발밑 — 0번 쪽 거울 앞에 놓고 빠져나오기)",
+   "withMe": true,
+   "n": 3,
+   "r": 4,
+   "cast": 2.5,
+   "lock": 0.6,
+   "tr": 4,
+   "grace": 1,
+   "until": 80,
+   "iceUntil": 104,
+   "judgeKey": true,
+   "fx": "foot",
+   "src": "길드원 설명(랜덤 3명 발밑 2번) + video(kan 4:40 빨간 원 6개 이상, layla 3:41.5~3:47.5) + table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400054·55 회오리 원 4m, t1.0부터 지속 피해 + estimate(1파는 나 포함 3명, 원 크기 4m, 예고 2.5초, 터지기 0.6초 전 고정, 터진 뒤 1초 유예, 회오리 80초까지, 얼음은 100초 거울 직선(103초 타격) 뒤 104초까지)"
+  },
+  {
+   "t": 63.5,
+   "id": "dd-foot2",
+   "type": "footTornado",
+   "name": "회오리 원 2파(무작위 3명)",
+   "n": 3,
+   "r": 4,
+   "cast": 2.5,
+   "lock": 0.6,
+   "tr": 4,
+   "grace": 1,
+   "until": 80,
+   "iceUntil": 104,
+   "fx": "foot",
+   "src": "길드원 설명(랜덤 3명 발밑 2번) + video(kan 4:40) + estimate(2파 대상 무작위(나 포함 여부도), 시각(1파 0.5초 뒤 겹치지 않게 63.5초))"
+  },
+  {
+   "t": 64.5,
+   "type": "lance",
+   "name": "DD 얼음 창(0번 쪽 거울 앞 회오리를 내 창으로 얼리기)",
+   "at": "other",
+   "cast": 3.4,
+   "pick": 0.5,
+   "want": "block",
+   "botSkill": 1,
+   "dur": 4.5,
+   "clip": [
+    {
+     "clip": "as_f_boyce-01_attack01air_end"
+    },
+    {
+     "clip": "as_f_boyce-01_spskill02_start"
+    },
+    {
+     "clip": "as_f_boyce-01_spskill02_loop",
+     "dur": 1.07
+    },
+    "as_f_boyce-01_spskill02_end"
    ],
-   "cast": 4,
-   "tank": "carry",
-   "color": "red",
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400003 死刑 · 3400051 원 반경 3m + guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 탱버를 멀리 들고 가면 보스가 거울 범위로 끌려오니 가운데 쪽에 버린다 + estimate(예고 4초)",
-   "fx": "ice",
-   "anim": "cast"
+   "src": "길드원 설명(얼음 창으로 회오리를 얼려 거울 앞을 막는다) + table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400015 DD分身冰枪, 분신 34003 그룹 100791·792 = 육각형 삼각형 + estimate(시각, 거울이 없는 삼각형, 파티원 둘이 나머지 거울을 맡음)"
+  },
+  {
+   "t": 65,
+   "type": "mirrorCast",
+   "shape": "line",
+   "name": "거울 직선(막히지 않은 거울에서 가운데를 지나는 폭 10m)",
+   "cast": 3,
+   "w": 10,
+   "len": 60,
+   "fx": "mirrorLine",
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400057 镜子分身射线 직사각형 100×10 + video(kan 4:49 굵은 청록 레이저) + estimate(거울에서 가운데 방향, 예고 3초)",
+   "id": "dd-mirror-line"
   },
   {
    "t": 66,
-   "type": "sectors",
-   "name": "성궤 십자 베기 1타(앞·뒤)",
-   "r": 28.8,
-   "half": 45,
-   "dirs": [
-    90,
-    270
-   ],
-   "cast": 3,
-   "rel": true,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400007 星轨前后左右刀 부채꼴 반경 28.8m·90° 앞뒤 → 좌우 + estimate(예고 3초)",
-   "fx": "fan",
-   "anim": "slash"
-  },
-  {
-   "t": 67.5,
-   "type": "sectors",
-   "name": "성궤 십자 베기 2타(좌·우)",
-   "r": 28.8,
-   "half": 45,
-   "dirs": [
-    0,
-    180
-   ],
-   "cast": 3,
-   "rel": true,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400007 좌우 + estimate(1타와의 간격 1.5초)",
-   "fx": "fan"
-  },
-  {
-   "t": 76,
-   "type": "shapes",
-   "name": "분신 광선 2줄(직선 — 사이로)",
-   "spots": [
-    {
-     "shape": "line",
-     "a": {
-      "x": -20,
-      "z": -9
-     },
-     "b": {
-      "x": 20,
-      "z": -9
-     },
-     "w": 7.4
-    },
-    {
-     "shape": "line",
-     "a": {
-      "x": -20,
-      "z": 9
-     },
-     "b": {
-      "x": 20,
-      "z": 9
-     },
-     "w": 7.4
-    }
-   ],
-   "cast": 3,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400006·3400014 분신 광선 직사각형 100m×7.4m + estimate(분신 자리·2줄)",
-   "fx": "beam",
-   "anim": "cast"
-  },
-  {
-   "t": 84,
-   "type": "stack",
-   "name": "쉐어 지목(파티와 한 원에)",
-   "at": [
-    6,
-    6
-   ],
-   "r": 4.5,
-   "cast": 4,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400011 分摊点名 · 3400053 원 반경 3m, 이후 반경 4m 지속 장판 + estimate(자리·예고)",
-   "fx": "ice"
-  },
-  {
-   "t": 89.5,
-   "type": "hazards",
-   "name": "쉐어 뒤 얼음 장판",
-   "spots": [
-    [
-     6,
-     6,
-     4
-    ]
-   ],
-   "dur": 10,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400053 반경 4m, 1초마다 피해 + estimate(10초)"
-  },
-  {
-   "t": 94,
-   "type": "aoe",
-   "kind": "show",
-   "name": "거울 등장(5번 가장자리)",
-   "spots": [
-    [
-     0,
-     20,
-     3
-    ]
-   ],
-   "cast": 26,
-   "color": "blue",
-   "src": "guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 + estimate(1번·5번 자리)"
-  },
-  {
-   "t": 94.5,
-   "type": "knock",
-   "name": "삼연 바람(넉백 — 보스에 붙어 가장자리로 밀리지 않기)",
-   "at": [
-    0,
-    0
-   ],
-   "push": 10,
-   "cast": 3,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400013 三连吹风 · 3400017 거울 넉백 + guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 넉백 뒤 원 장판 자리에 얼음 회오리가 생긴다 + estimate(10m)",
-   "fx": "wind",
-   "anim": "cast"
-  },
-  {
-   "t": 98,
-   "type": "safe",
-   "name": "회오리 놓기(이번에는 얼음 없이 한다 — 거울과 0번에서 먼 곳에)",
-   "spots": [
-    [
-     -10,
-     0
-    ]
-   ],
+   "type": "lure",
+   "name": "탱커 유도(얼음이 막았으면 0번, 아니면 거울 앞 표식으로 → 다음 0번)",
+   "cast": 8,
    "r": 4,
-   "cast": 4,
-   "color": "green",
-   "label": "놓을 자리",
-   "okMsg": "정한 자리에 회오리를 놓음",
-   "failMsg": "회오리가 엉뚱한 자리에 생김",
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400054 가장자리 큰 원 반경 8m, 4.0초 · 3400055 회오리 반경 4m + guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 + estimate(자리)"
+   "then": "0",
+   "src": "video(kan 자막 「거울 앞에 얼음을 만들고 0번 유도」·「1이나 5번으로 유도한 뒤 0번으로」·「탱커의 유도가 매우 중요」) + estimate(판정 시각 74초(월환 직전), 반경 4m)"
   },
   {
-   "t": 103.5,
-   "type": "hazards",
-   "name": "얼음 회오리(닿으면 지속 피해)",
-   "spots": [
-    [
-     -10,
-     0,
-     4
-    ]
-   ],
-   "dur": 22,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400059 회오리 반경 4m, 1초마다 피해 + estimate(원이 터지고 1.5초 뒤 생김)",
-   "fxList": [
-    {
-     "name": "boyce_mimic_skill04_iceball",
-     "at": [
-      -10,
-      0
-     ],
-     "dur": 22
-    }
-   ]
-  },
-  {
-   "t": 103.5,
-   "type": "bossWalk",
-   "notRole": "tank",
-   "move": {
-    "to": [
-     0,
-     13
-    ],
-    "mode": "walk",
-    "dur": 4
-   },
-   "botsTo": {
-    "0": [
-     2,
-     16
-    ],
-    "1": [
-     -4,
-     13
-    ],
-    "2": [
-     4,
-     13
-    ],
-    "3": [
-     0,
-     11
-    ]
-   },
-   "src": "guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 + estimate(유도 시각·자리)"
-  },
-  {
-   "t": 103.5,
-   "type": "safe",
-   "forRole": "tank",
-   "name": "보스를 거울 앞(5번)으로 유도(도넛의 구멍 안에서 넘긴다)",
-   "spots": [
-    [
-     0.0,
-     16.25
-    ]
-   ],
-   "r": 4,
-   "cast": 5.5,
-   "color": "green",
-   "label": "유도할 자리",
-   "okMsg": "보스를 제자리로 유도",
-   "failMsg": "보스를 유도하지 못해 근딜이 거울 공격에 노출됨",
-   "src": "guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 + estimate(탱커가 서야 하는 자리)"
-  },
-  {
-   "t": 108,
+   "t": 72,
    "type": "shapes",
-   "name": "거울 도넛(얼음이 없다 — 거울 바로 앞 10m 안이 안전)",
-   "spots": [
-    {
-     "shape": "ring",
-     "x": 0,
-     "z": 20,
-     "rIn": 10,
-     "rOut": 25
-    }
-   ],
-   "cast": 4,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400068 镜子月环 고리 안 10m ~ 밖 25m + guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 ",
-   "fx": "ring"
-  },
-  {
-   "t": 112.2,
-   "type": "bossWalk",
-   "notRole": "tank",
-   "move": {
-    "to": [
-     13,
-     0
-    ],
-    "mode": "walk",
-    "dur": 3
-   },
-   "botsTo": {
-    "0": [
-     16.5,
-     -2
-    ],
-    "1": [
-     10,
-     4
-    ],
-    "2": [
-     10,
-     -4
-    ],
-    "3": [
-     8,
-     1
-    ]
-   },
-   "src": "guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 + estimate(유도 시각·자리)"
-  },
-  {
-   "t": 112.2,
-   "type": "safe",
-   "forRole": "tank",
-   "name": "보스를 0번으로 유도(이어서 거울 직선이 온다)",
-   "spots": [
-    [
-     16.25,
-     0.0
-    ]
-   ],
-   "r": 4,
-   "cast": 4.5,
-   "color": "green",
-   "label": "유도할 자리",
-   "okMsg": "보스를 제자리로 유도",
-   "failMsg": "보스를 유도하지 못해 근딜이 거울 공격에 노출됨",
-   "src": "guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 + estimate(탱커가 서야 하는 자리)"
-  },
-  {
-   "t": 113,
-   "type": "shapes",
-   "name": "거울 직선(거울에서 가로지르는 광선 — 0번 쪽으로 피하기)",
-   "spots": [
-    {
-     "shape": "line",
-     "a": {
-      "x": 0,
-      "z": 20
-     },
-     "b": {
-      "x": 0,
-      "z": -20
-     },
-     "w": 10
-    }
-   ],
-   "cast": 4,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400057 镜子分身射线 직사각형 100m×10m + guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 화면 자막(일본어): 거울은 바깥 가장자리 1번 또는 5번에 선다 · 거울의 도넛과 직선은 반드시 피한다 · 거울 앞에 얼음을 만들고 0번으로 유도 · (얼음 없이) 1번이나 5번으로 유도한 뒤 0번으로 · 탱커의 유도가 매우 중요 + estimate(방향·예고 4초)",
-   "fx": "beam"
-  },
-  {
-   "t": 118.5,
-   "type": "bossWalk",
-   "notRole": "tank",
-   "move": {
-    "to": "home",
-    "mode": "walk",
-    "dur": 3
-   },
-   "src": "estimate(거울이 끝나면 가운데로 돌아옴)"
-  },
-  {
-   "t": 118.5,
-   "type": "botsHome",
-   "src": "estimate"
-  },
-  {
-   "t": 120,
-   "type": "aoe",
-   "name": "사형(탱버 — 탱커는 전투장 가운데 쪽에 버리기)",
-   "spots": [
-    [
-     0,
-     -6,
-     4.5
-    ]
-   ],
-   "cast": 4,
-   "tank": "carry",
-   "color": "red",
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400003 死刑 · 3400051 원 반경 3m + guide(kanbatch 공략 영상 NQRfihvCjgQ 자막·화면, 하드) 탱버를 멀리 들고 가면 보스가 거울 범위로 끌려오니 가운데 쪽에 버린다 + estimate(예고 4초)",
-   "fx": "ice",
-   "anim": "cast"
-  },
-  {
-   "t": 126,
-   "type": "aoe",
-   "name": "구연환(가운데 큰 원)",
-   "spots": [
-    [
-     0,
-     0,
-     8
-    ]
-   ],
-   "cast": 4,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400069 九连环场中大圈 원 반경 8m, 타격 4.0초",
-   "fx": "ring",
-   "anim": "cast"
-  },
-  {
-   "t": 132,
-   "type": "aoe",
-   "name": "지화 1열(좌우에서)",
-   "spots": [
-    [
-     -12,
-     -12,
-     4
-    ],
-    [
-     -12,
-     -4,
-     4
-    ],
-    [
-     -12,
-     4,
-     4
-    ],
-    [
-     -12,
-     12,
-     4
-    ],
-    [
-     12,
-     -12,
-     4
-    ],
-    [
-     12,
-     -4,
-     4
-    ],
-    [
-     12,
-     4,
-     4
-    ],
-    [
-     12,
-     12,
-     4
-    ]
-   ],
-   "cast": 2.5,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400023 地火左右出 · 3400060 원 반경 4m, 타격 0.5초 + estimate(자리·순서)",
-   "fx": "ice"
-  },
-  {
-   "t": 134.5,
-   "type": "aoe",
-   "name": "지화 2열(가운데로)",
-   "spots": [
-    [
-     -4,
-     -12,
-     4
-    ],
-    [
-     -4,
-     -4,
-     4
-    ],
-    [
-     -4,
-     4,
-     4
-    ],
-    [
-     -4,
-     12,
-     4
-    ],
-    [
-     4,
-     -12,
-     4
-    ],
-    [
-     4,
-     -4,
-     4
-    ],
-    [
-     4,
-     4,
-     4
-    ],
-    [
-     4,
-     12,
-     4
-    ]
-   ],
-   "cast": 2.5,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400060 + estimate(자리·순서)",
-   "fx": "ice"
-  },
-  {
-   "t": 142,
-   "type": "sectors",
-   "name": "신 이운 1타(앞·뒤)",
-   "r": 28.8,
-   "half": 45,
-   "dirs": [
-    90,
-    270
-   ],
-   "cast": 3,
-   "rel": true,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400007 星轨前后左右刀 부채꼴 반경 28.8m·90° 앞뒤 → 좌우 + estimate(예고 3초)",
-   "fx": "fan",
-   "anim": "slash"
-  },
-  {
-   "t": 143.5,
-   "type": "sectors",
-   "name": "신 이운 2타(좌·우)",
-   "r": 28.8,
-   "half": 45,
-   "dirs": [
-    0,
-    180
-   ],
-   "cast": 3,
-   "rel": true,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400007 좌우 + estimate(1타와의 간격 1.5초)",
-   "fx": "fan"
-  },
-  {
-   "t": 146.5,
-   "type": "shapes",
-   "name": "신 이운 고리(보스 둘레)",
+   "name": "월환(보스 둘레 고리 6~16m)",
    "spots": [
     {
      "shape": "ring",
      "x": 0,
      "z": 0,
      "rIn": 6,
-     "rOut": 12
+     "rOut": 16
     }
    ],
-   "cast": 2.5,
+   "cast": 2,
    "rel": true,
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400025 新二运 앞뒤 부채꼴 뒤 고리 안 6m ~ 밖 12m",
-   "fx": "ring"
+   "fx": "moon",
+   "anim": [
+    "as_f_boyce-01_spskill07_start",
+    "as_f_boyce-01_spskill07_loop",
+    "as_f_boyce-01_spskill07_end02"
+   ],
+   "hold": 2.6,
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400021 月环 + estimate(거울 도넛과 같은 때)"
   },
   {
-   "t": 154,
+   "t": 72,
+   "type": "mirrorCast",
+   "shape": "ring",
+   "name": "거울 도넛(즉사 — 막히지 않은 거울 둘레 10~25m)",
+   "rIn": 10,
+   "rOut": 25,
+   "cast": 3,
+   "fx": "mirrorRing",
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400068 镜子月环 고리 10~25m 피해 99999999 + video(kan 자막 「거울에서 나오는 도넛·직선은 반드시 피할 것」) + estimate(시각·예고 3초)"
+  },
+  {
+   "t": 78,
+   "type": "aimLines",
+   "name": "지목 직선(분신 3체가 조준 → 확정 → 강타)",
+   "at": "other",
+   "track": 3,
+   "vel": 45,
+   "delay": 1.5,
+   "w": 9.9,
+   "len": 50,
+   "fx": "aimLines",
+   "clip": [
+    {
+     "clip": "as_f_boyce-01_attack01air_end"
+    },
+    {
+     "clip": "as_f_boyce-01_spskill02_start"
+    },
+    {
+     "clip": "as_f_boyce-01_spskill02_loop",
+     "dur": 2.17
+    },
+    "as_f_boyce-01_spskill02_end"
+   ],
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400014 普通分身射线 직사각형 100×7.4, st1 3초 45°/s 추적, 분신 34031(모델 배율 2.0) + video(kan 4:59~5:02 붉은 띠 교차 → 흰 섬광, layla 79.5) + 길드원 설명(2단 폭발) + estimate(폭 7.4×2.0/1.5≈9.9m, 강타 1.5초 뒤, 분신 자리=거울이 없는 삼각형)"
+  },
+  {
+   "t": 86,
+   "type": "aoe",
+   "name": "지화 1열(바깥 두 줄 원 4m)",
+   "spots": [
+    [
+     -12,
+     -12,
+     4
+    ],
+    [
+     -12,
+     -4,
+     4
+    ],
+    [
+     -12,
+     4,
+     4
+    ],
+    [
+     -12,
+     12,
+     4
+    ],
+    [
+     12,
+     -12,
+     4
+    ],
+    [
+     12,
+     -4,
+     4
+    ],
+    [
+     12,
+     4,
+     4
+    ],
+    [
+     12,
+     12,
+     4
+    ]
+   ],
+   "cast": 2,
+   "fx": "meteor",
+   "anim": [
+    "as_f_boyce-01_attack03"
+   ],
+   "hold": 2,
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400023 地火左右出 attack03 · 3400060 원 4m t0.5, ragethunder_meteor + video(kan 5:03 작은 빨간 원) + estimate(자리·두 열)"
+  },
+  {
+   "t": 87.5,
+   "type": "aoe",
+   "name": "지화 2열(안쪽 두 줄)",
+   "spots": [
+    [
+     -4,
+     -12,
+     4
+    ],
+    [
+     -4,
+     -4,
+     4
+    ],
+    [
+     -4,
+     4,
+     4
+    ],
+    [
+     -4,
+     12,
+     4
+    ],
+    [
+     4,
+     -12,
+     4
+    ],
+    [
+     4,
+     -4,
+     4
+    ],
+    [
+     4,
+     4,
+     4
+    ],
+    [
+     4,
+     12,
+     4
+    ]
+   ],
+   "cast": 2,
+   "fx": "meteor",
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400060 + estimate(자리·간격 1.5초)"
+  },
+  {
+   "t": 90,
+   "type": "buster",
+   "name": "탱버(어그로 대상 원 3m, 머리 위 V)",
+   "r": 3,
+   "cast": 2,
+   "fx": "buster",
+   "anim": [
+    "as_f_boyce-01_skill02"
+   ],
+   "hold": 3,
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400003·3400051 원 3m + estimate(반복 시각)"
+  },
+  {
+   "t": 95,
+   "type": "stackOn",
+   "name": "쉐어(파티원 한 명에게 원 3m — 같이 맞기)",
+   "r": 3,
+   "cast": 4,
+   "puddle": {
+    "r": 4,
+    "dur": 8,
+    "tick": 1,
+    "name": "쉐어 뒤 얼음 장판"
+   },
+   "fx": "share",
+   "anim": [
+    "as_f_boyce-01_spskill07_start",
+    "as_f_boyce-01_spskill07_loop",
+    "as_f_boyce-01_spskill07_end"
+   ],
+   "hold": 2.5,
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400011 分摊点名 spskill07_start·loop·end · 3400053 원 3m → t1.0부터 원 4m 지속 + estimate(반복 시각) + estimate(예고 4초, 장판 8초, 대상은 무작위 파티원)"
+  },
+  {
+   "t": 100,
+   "type": "mirrorCast",
+   "shape": "line",
+   "name": "거울 직선(막히지 않은 거울에서 가운데를 지나는 폭 10m)",
+   "cast": 3,
+   "w": 10,
+   "len": 60,
+   "fx": "mirrorLine",
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400057 镜子分身射线 100×10 + video(kan 5:16 붉은 띠) + estimate(시각·예고 3초)"
+  },
+  {
+   "t": 106,
+   "type": "aimLines",
+   "name": "지목 직선(분신 3체가 조준 → 확정 → 강타)",
+   "at": "other",
+   "track": 3,
+   "vel": 45,
+   "delay": 1.5,
+   "w": 9.9,
+   "len": 50,
+   "fx": "aimLines",
+   "clip": [
+    {
+     "clip": "as_f_boyce-01_attack01air_end"
+    },
+    {
+     "clip": "as_f_boyce-01_spskill02_start"
+    },
+    {
+     "clip": "as_f_boyce-01_spskill02_loop",
+     "dur": 2.17
+    },
+    "as_f_boyce-01_spskill02_end"
+   ],
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400014 普通分身射线 직사각형 100×7.4, st1 3초 45°/s 추적, 분신 34031(모델 배율 2.0) + video(layla 4:02.5~4:11 붉은 띠 + 흰 광선) + estimate(폭 7.4×2.0/1.5≈9.9m, 강타 1.5초 뒤, 분신 자리=거울이 없는 삼각형)"
+  },
+  {
+   "t": 112,
+   "type": "sectors",
+   "name": "십자 베기 1타(보스 앞·뒤 부채꼴)",
+   "r": 28.8,
+   "half": 45,
+   "dirs": [
+    90,
+    270
+   ],
+   "cast": 2,
+   "rel": true,
+   "fx": "cross",
+   "anim": [
+    "as_f_boyce-01_spskill02_start",
+    "as_f_boyce-01_spskill02_loop",
+    "as_f_boyce-01_spskill02_end",
+    "as_f_boyce-01_spskill07_start",
+    "as_f_boyce-01_spskill07_loop",
+    "as_f_boyce-01_spskill07_end02"
+   ],
+   "hold": 3.6,
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400007 星轨前后左右刀 부채꼴 r28.8·90° 앞뒤 → 좌우, 동작 spskill02→spskill07 + estimate(반복 시각)"
+  },
+  {
+   "t": 112,
+   "type": "sectors",
+   "name": "십자 베기 2타(보스 좌·우 부채꼴)",
+   "r": 28.8,
+   "half": 45,
+   "dirs": [
+    0,
+    180
+   ],
+   "cast": 2.4,
+   "rel": true,
+   "fx": "cross",
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400007 좌우 + estimate(1타 0.4초 뒤)"
+  },
+  {
+   "t": 118,
+   "type": "shapes",
+   "name": "가장자리 큰 원 4개 + 구연환",
+   "spots": [
+    {
+     "shape": "circle",
+     "x": 13,
+     "z": 0,
+     "r": 8
+    },
+    {
+     "shape": "circle",
+     "x": 0,
+     "z": 13,
+     "r": 8
+    },
+    {
+     "shape": "circle",
+     "x": -13,
+     "z": 0,
+     "r": 8
+    },
+    {
+     "shape": "circle",
+     "x": 0,
+     "z": -13,
+     "r": 8
+    },
+    {
+     "shape": "circle",
+     "x": 0,
+     "z": 0,
+     "r": 8
+    }
+   ],
+   "cast": 4,
+   "fx": "edge",
+   "anim": [
+    "as_f_boyce-01_spskill07_start",
+    "as_f_boyce-01_spskill07_loop",
+    "as_f_boyce-01_spskill07_end02"
+   ],
+   "hold": 4.2,
+   "src": "video(kan 5:40~5:43 가장자리 큰 원 3~4개 + 보스 중심 동심원) + table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400054 원 8m · 3400069 가운데 원 8m"
+  },
+  {
+   "t": 122,
    "type": "aoe",
    "kind": "show",
-   "name": "전체 공격(회피 불가 — 힐·피해 감소)",
+   "name": "전체 공격(회피 불가 — 경감기)",
    "spots": [
     [
      0,
      0,
-     20
+     19.5
     ]
    ],
-   "cast": 2.2,
+   "cast": 2.17,
    "color": "pink",
-   "src": "table(한섭 클라 1.0.46215, 몬스터 34000 스킬 대역 34000xx; 본체 스킬 값 × 모델 배율 1.5) 3400004 AOE 원 반경 70m, 타격 2.17초",
-   "fx": "wind",
-   "anim": "ult"
+   "fx": "ult",
+   "anim": [
+    "as_f_boyce-01_skill_ult01_dungeon_start",
+    {
+     "clip": "as_f_boyce-01_skill_ult01_dungeon_loop",
+     "dur": 2
+    },
+    "as_f_boyce-01_skill_ult01_dungeon_end"
+   ],
+   "hold": 5,
+   "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400004 AOE 원 r70 t2.17, skill_ult01_dungeon_start·loop·end + estimate(시각)"
   }
  ],
- "duration": 160,
- "fxBase": "./assets/fx-boyce_mimic/",
+ "duration": 125,
+ "fxBase": "./assets/fx-mirror/",
  "fx": {
-  "quad": {
-   "hit": "boyce_mimic_skill07_iceaoe"
+  "chase": {
+   "cast": [
+    {
+     "name": "boyce_jumpattack_release",
+     "at": "boss",
+     "t": 0.73
+    }
+   ],
+   "hit": [
+    {
+     "name": "boyce_jumpattack_ground",
+     "fit": true,
+     "baseR": 5
+    },
+    "boyce_mimic_skill01_ice03",
+    "boyce_mimic_skill01_ice02"
+   ]
   },
-  "ice": {
-   "cast": "boyce_mimic_skill01_ice01",
-   "hit": "boyce_mimic_skill01_ice02"
+  "buster": {
+   "cast": [
+    {
+     "name": "boyce_spattack01_charge",
+     "at": "boss"
+    },
+    {
+     "name": "boyce_skill02_release",
+     "at": "boss",
+     "t": 1
+    }
+   ],
+   "hit": [
+    "boyce_spskill04_ice_end",
+    {
+     "name": "dragonice_endlesswinter_ground1",
+     "fit": true,
+     "baseR": 24.1
+    }
+   ]
   },
-  "ring": {
-   "hit": "boyce_dungeonskill_juxingbingci_binghuan"
+  "share": {
+   "cast": [
+    {
+     "name": "boyce_spskill02_release_hand",
+     "at": "boss"
+    },
+    "boyce_mimic_skill01_ice02"
+   ],
+   "hit": [
+    "boyce_skill03_ice_start",
+    {
+     "name": "dragonice_tornado_loop",
+     "dur": 8,
+     "fit": true,
+     "baseR": 2.9,
+     "opt": {
+      "alpha": 0.5
+     }
+    }
+   ]
   },
-  "fan": {
+  "cloneLine": {
+   "cast": [
+    {
+     "name": "boyce_spskill02_release_hand",
+     "along": true
+    }
+   ],
+   "hit": [
+    {
+     "name": "boyce_spattack01_laser_end",
+     "along": true,
+     "fit": true,
+     "baseLen": 24,
+     "baseW": 3.2
+    }
+   ]
+  },
+  "cross": {
+   "hit": [
+    {
+     "name": "boyce_spskill07_90_body"
+    }
+   ],
+   "cast": [
+    {
+     "name": "boyce_spskill02_release_hand",
+     "at": "boss"
+    },
+    {
+     "name": "boyce_spskill07_release_hand",
+     "at": "boss",
+     "t": 1.6
+    }
+   ]
+  },
+  "moon": {
+   "cast": [
+    {
+     "name": "boyce_spskill07_release_hand",
+     "at": "boss"
+    }
+   ],
+   "hit": [
+    {
+     "name": "dragonice_endlesswinter_ground2",
+     "fit": true,
+     "baseR": 19.7,
+     "opt": {
+      "center": true
+     }
+    }
+   ]
+  },
+  "edge": {
+   "hit": [
+    "boyce_spskill08_ice",
+    {
+     "name": "boyce_spskill08_ground",
+     "fit": true,
+     "baseR": 7.8
+    }
+   ]
+  },
+  "half": {
+   "cast": [
+    {
+     "name": "boyce_spskill02_release_hand",
+     "at": "boss"
+    },
+    "boyce_dungeonskill_juxingbingci_start"
+   ],
+   "hit": [
+    "boyce_dungeonskill_juxingbingci_binghuan",
+    "dragonice_groundice3_end"
+   ]
+  },
+  "nine": {
+   "cast": [
+    {
+     "name": "boyce_spskill07_release_hand",
+     "at": "boss"
+    }
+   ],
+   "hit": [
+    {
+     "name": "dragonice_endlesswinter_ground1",
+     "fit": true,
+     "baseR": 24.1
+    }
+   ]
+  },
+  "mirrorLine": {
+   "cast": [
+    {
+     "name": "boyce_spskill02_release",
+     "along": true
+    }
+   ],
+   "hit": [
+    {
+     "name": "boyce_spattack01_laser",
+     "along": true,
+     "fit": true,
+     "baseLen": 24,
+     "baseW": 3.2,
+     "dur": 0.4
+    },
+    {
+     "name": "boyce_spattack01_laser_end",
+     "along": true,
+     "fit": true,
+     "baseLen": 24,
+     "baseW": 3.2
+    }
+   ]
+  },
+  "mirrorRing": {
+   "cast": [
+    {
+     "name": "boyce_spskill02_release"
+    }
+   ],
+   "hit": [
+    {
+     "name": "dragonice_endlesswinter_ground2",
+     "fit": true,
+     "baseR": 19.7,
+     "opt": {
+      "center": true
+     }
+    }
+   ]
+  },
+  "drag": {
+   "hit": [
+    "boyce_spskill02_icewind"
+   ]
+  },
+  "aimLines": {
+   "cast": [],
+   "hit": [
+    {
+     "name": "boyce_spattack01_laser",
+     "along": true,
+     "fit": true,
+     "baseLen": 24,
+     "baseW": 3.2,
+     "dur": 0.4
+    },
+    {
+     "name": "boyce_spattack01_laser_end",
+     "along": true,
+     "fit": true,
+     "baseLen": 24,
+     "baseW": 3.2
+    }
+   ]
+  },
+  "foot": {
+   "hit": [
+    {
+     "name": "dragonice_tornado_start",
+     "fit": true,
+     "baseR": 2.9,
+     "opt": {
+      "alpha": 0.35
+     }
+    },
+    "boyce_skill03_ice_start"
+   ]
+  },
+  "meteor": {
+   "hit": [
+    "dragonice_ragethunder_meteor",
+    {
+     "name": "dragonice_ragethunder_meteor_ground",
+     "fit": true,
+     "baseR": 4
+    }
+   ]
+  },
+  "ult": {
    "at": "boss",
-   "hit": "boyce_spskill07_90_body"
-  },
-  "wind": {
-   "at": "boss",
-   "hit": "dragonice_tornado_icedestroy"
-  },
-  "beam": {
-   "hit": "boyce_mimic_skill08_icewall_01"
-  },
-  "lance": {
-   "cast": "boyce_mimic_skill03_icespear01",
-   "castLoop": true,
-   "hit": "boyce_mimic_skill03_icespear02"
+   "cast": [
+    {
+     "name": "boyce_ult_weapon",
+     "at": "boss"
+    }
+   ],
+   "hit": [
+    {
+     "name": "boyce_ult_release",
+     "at": "boss"
+    },
+    {
+     "name": "common_aoe_large_ice",
+     "at": "boss"
+    }
+   ]
   }
  },
- "fxSrc": "이펙트는 클라 실측(effect/boss/boyce_mimic 23종). 기믹과의 대응은 이름으로 고른 추정"
+ "propFx": {
+  "mirror": [
+   {
+    "name": "boyce_mimic_skill08_icewall",
+    "scale": 0.3
+   },
+   {
+    "name": "boyce_mimic_skill08_icewall_01",
+    "scale": 0.3
+   }
+  ],
+  "tornado": [
+   {
+    "name": "dragonice_tornado_loop",
+    "baseR": 2.9,
+    "alpha": 0.3
+   }
+  ],
+  "ice": [
+   "dragonice_tornado_beice"
+  ],
+  "freeze": "dragonice_tornado_icedestroy",
+  "spear": "boyce_icespear_burst"
+ },
+ "fxSrc": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 스킬별 이펙트 프리팹은 client.md 2절 표 그대로, 키는 p_fx_ 뗀 이름 + table(notes/assets.md 3절 이펙트 반경·길이 → baseR·baseLen·baseW) + estimate(거울 얼음벽 이펙트 배율 0.3(원본 반경 15m라 판에 맞춰 줄임), 십자 베기 몸통은 배율 1). dragonice_tornado_beice는 셰이더 메시라 묶음에 없어 얼음 기둥은 대체 도형으로만 보인다 · dragonice_phantomdash는 단순화한 재생기에서 상자 모양으로 보여 뺐다",
+ "variants": {
+  "master": {
+   "label": "마스터 추정판",
+   "drop": [
+    "dd-mirror-line",
+    "dd-drag",
+    "dd-foot1"
+   ],
+   "events": [
+    {
+     "t": 65,
+     "type": "mirrorCast",
+     "shape": "line",
+     "name": "거울 직선(마스터 — 막지 못하면 빙결)",
+     "cast": 3,
+     "w": 10,
+     "len": 60,
+     "fx": "mirrorLine",
+     "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 3400066 DD大师射线 100×10, 버프 884858 大师dd冰冻(화면 얼음) + estimate(마스터 DD 거울 공격은 직선, 복사 실패 시 3초 빙결)",
+     "id": "dd-mirror-line-m",
+     "failFreeze": 3
+    },
+    {
+     "t": 61.5,
+     "id": "dd-foot1-m",
+     "type": "footTornado",
+     "name": "회오리 원 1파(마스터 — 나와 줄 담당 둘, 세 거울 앞에 하나씩)",
+     "withMe": true,
+     "helpers": true,
+     "n": 3,
+     "r": 4,
+     "cast": 2.5,
+     "lock": 0.6,
+     "tr": 4,
+     "grace": 1,
+     "until": 80,
+     "iceUntil": 104,
+     "judgeKey": true,
+     "fx": "foot",
+     "src": "길드원 설명(랜덤 3명 발밑 2번) + estimate(마스터는 거울 셋을 다 막아야 빙결을 피하므로 1파 대상을 나와 줄 담당 둘로 고정 — 실제는 무작위)"
+    },
+    {
+     "t": 59,
+     "id": "dd-drag-m",
+     "type": "drag",
+     "name": "끌어당김(마스터 — 더 세게)",
+     "r": 6,
+     "cast": 1,
+     "pull": 1.5,
+     "lock": 1.5,
+     "edge": 19,
+     "fx": "drag",
+     "src": "table(한섭 클라 1.0.46215 show_data·logic_skill_bullet, notes/client.md 2절) 버프 884818 DD落地击退-大师, 884826 三连击退斥力-大师 + estimate(가장자리 끝(r19)까지 — 하드보다 2m 더)"
+    }
+   ]
+  }
+ }
 }

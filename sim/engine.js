@@ -17,10 +17,15 @@ function segDist(p, a, b) {
   const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.z - a.z) * dz) / l2));
   return Math.hypot(p.x - (a.x + dx * t), p.z - (a.z + dz * t));
 }
-// 시나리오 변형(예: 마스터 단계별 수식어): variants[key]의 이벤트를 더하고 제목에 꼬리표를 붙인다
+const deg = a => a * Math.PI / 180;
+// 거울 던전: 반지름 25m 육각형 꼭짓점을 두 삼각형으로 나눈 방위(도)
+const TRI = { A: [60, 180, 300], B: [0, 120, 240] };
+// 시나리오 변형(예: 마스터 단계별 수식어): variants[key]의 이벤트를 더하고 제목에 꼬리표를 붙인다. drop: 빼는 이벤트 id, set: 덮어쓸 최상위 값
 export function applyVariant(data, key) {
   const v = data.variants?.[key]; if (!v) return data;
-  data.events.push(...v.events); data.title += ` · ${v.label}`; return data;
+  if (v.drop) data.events = data.events.filter(e => !v.drop.includes(e.id));
+  if (v.set) Object.assign(data, v.set);
+  data.events.push(...(v.events ?? [])); data.title += ` · ${v.label}`; return data;
 }
 export function inside(s, p) {
   if (s.shape === 'circle') return dist(p, s) <= s.r;
@@ -53,6 +58,11 @@ export class Sim {
     // 파티원 7명은 보스 뒤쪽 근처에 모여 있는 고정 표식
     this.roomStart = 0; this._botInit = true; this.bots = this.partySpots(this.room);
     this.cage = null; this.dial = null; this.orbiters = []; this.aimers = []; this.stackN = 0; this.stackAt = 0; this.jumpOk = false; this.flare = null; this.lorb = null; this.darkUntil = 0; this.player.y = 0; this.player.air = 0;
+    // 거울 던전: 소품(거울·분신·회오리·얼음), 얼음 창, 지목 직선, 끌어당김, 탱커 유도, 파티원 개별 목표
+    if (d.boss.face != null) this.bossFace = deg(d.boss.face);
+    let sd = d.seed ?? (Math.random() * 2 ** 32 >>> 0); this.rng = () => { let t = sd += 0x6D2B79F5; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    this.tri = d.mirrorTri === 'A' || d.mirrorTri === 'B' ? d.mirrorTri : this.rng() < 0.5 ? 'A' : 'B';
+    this.props = []; this.propN = 0; this.lances = []; this.aims = []; this.spears = []; this.botHold = {}; this.botDrag = {}; this.helperMirror = {}; this.feet = []; this.hints = []; this.lure = null; this.phase = null; this.say = null; this.sky = null;
     this.pending = d.events.map(e => ({ ...e })).sort((a, b) => a.t - b.t);
     this.combat?.reset();
   }
@@ -168,7 +178,7 @@ export class Sim {
       this.add({ name: e.name, kind: 'avoid', shape: 'multi', spots, hitAt: e.t + e.cast, color: e.color ?? 'red' });
     } else if (e.type === 'marks') {
       // 공대가 바닥에 찍는 징(궤도포를 버릴 자리 번호)
-      this.markers = e.pos.map(([x, z], i) => ({ x, z, label: e.labels?.[i] ?? String(i + 1) }));
+      this.markers = e.pos.map(([x, z], i) => ({ x, z, label: e.labels?.[i] ?? String(i + 1), color: e.colors?.[i] }));
     } else if (e.type === 'orb') {
       // 넉백 구슬: 터질 때 범위 안에 있으면 push만큼 날아간다. 걷는 중이면 걷는 방향, 서 있으면 구슬 반대쪽
       this.orbs.push({ name: e.name, x: e.at[0], z: e.at[1], r: e.r, push: e.push, hitAt: e.t + e.cast, start: e.t });
@@ -345,12 +355,223 @@ export class Sim {
       this.curtain = { open: e.open, close: e.close, next: this.room % 4 + 1, cont: !!e.continue };
       // 에너지가 차면 방 한 칸(정사각형)이 감전된다. 판정은 광막 이동 결과로 대신한다
       if (e.purify) { const c = polar(roomAngle(this.room), e.purify * Math.SQRT1_2); this.add({ name: '방 정화', kind: 'show', shape: 'rect', ...c, w: e.purify, h: e.purify, hitAt: e.close, showFrom: e.close - 10, color: 'yellow' }); }
+    } else this.spawnMirror(e);
+  }
+  // 거울 던전 유형. at: 'mirror'(거울 삼각형)·'other'(나머지 삼각형)·'A'·'B'·[[x, z], ...]
+  spawnMirror(e) {
+    const hit = e.t + (e.cast ?? 0);
+    if (e.type === 'mirrors') {
+      for (const c of this.triPts('mirror', e.r)) this.addProp({ kind: 'mirror', ...c, until: e.dur ? e.t + e.dur : 1e9, blocked: false }); this.updateBlocks();
+      // helperR: 줄 담당 파티원 둘이 0번 쪽이 아닌 두 거울 쪽(가운데에서 helperR m)에 미리 선다 — 끌려가면 그 거울 앞에 내린다
+      if (e.helperR) { const km = this.keyMirror(), hs = this.helperBots(e.helpers, 2); this.mirrors().filter(m => m !== km).forEach((m, k) => { if (hs[k] != null) { this.helperMirror[hs[k]] = m; this.botHold[hs[k]] = { x: m.x / 25 * e.helperR, z: m.z / 25 * e.helperR }; } }); }
+    }
+    else if (e.type === 'clones') this.triPts(e.at, e.r).forEach((c, k) => this.addProp({ kind: 'clone', ...c, until: e.t + e.dur, clip: e.clip, ...(e.faces ? { face: deg(e.faces[k]) } : {}) }));
+    else if (e.type === 'dropTornado') {
+      // 가장자리 큰 원: 터진 자리에 회오리(지속 피해, tick초 뒤부터)가 until까지 남는다
+      const pts = e.angles ? e.angles.map(a => polar(deg(a), e.R ?? 13)) : e.spots.map(([x, z]) => ({ x, z }));
+      this.add({ name: e.name, kind: 'avoid', shape: 'multi', spots: pts.map(c => ({ shape: 'circle', ...c, r: e.r ?? 8 })), hitAt: hit, color: 'red',
+        props: e.tr ? pts.map(c => ({ kind: 'tornado', ...c, r: e.tr, until: e.until ?? hit + (e.dur ?? 10), iceUntil: e.iceUntil, tick: e.tick ?? 1, label: e.trName ?? '얼음 회오리' })) : null });
+    } else if (e.type === 'lance') {
+      // 얼음 창: 분신마다 pick초 뒤 가장 가까운 사람(나와 줄 담당 파티원) 하나씩에게 줄, cast초에 분신 → 대상 뒤 extend m 선분이 지나는 회오리를 얼린다
+      const cl = this.triPts(e.at ?? 'other', e.r).map(c => this.addProp({ kind: 'clone', ...c, until: e.t + (e.dur ?? e.cast + 1), clip: e.clip }));
+      this.lances.push({ name: e.name, clones: cl, pickAt: e.t + (e.pick ?? 1.5), fireAt: hit, want: e.want ?? null, helpers: this.helperBots(e.helpers, cl.length - 1), skill: e.botSkill ?? 0, ext: e.extend ?? 3, start: e.t, tethers: null });
+    } else if (e.type === 'mirrorCast') {
+      // 거울 복사: 막히지 않은 거울마다 같은 공격. 얼음이 막은 거울은 판정에서 빠진다
+      const all = this.mirrors().map(m => ({ ...this.mirrorShape(m, e), mirror: m.id }));
+      this.add({ name: e.name, kind: 'mirror', shape: 'multi', all, spots: all.filter(c => !this.propById(c.mirror).blocked), hitAt: hit, color: 'red', mshape: e.shape, failFreeze: e.failFreeze });
+    } else if (e.type === 'drag') {
+      this.add({ name: e.name, kind: 'drag', shape: 'circle', follow: true, x: 0, z: 0, r: e.r ?? 6, hitAt: hit, color: 'red', noDodge: true, pull: e.pull ?? 1.5, lock: e.lock ?? 2, edge: e.edge ?? 17 });
+    } else if (e.type === 'aimLines') {
+      // 지목 직선: 분신이 대상(나 + 파티원)을 track초 동안 vel도/초로 따라 겨누다 고정(약한 1차 폭발) → delay초 뒤 강타
+      const pts = this.triPts(e.at ?? 'other', e.r), who = ['me', ...this.pickBots(pts.length - 1)];
+      for (let k = who.length - 1; k > 0; k--) { const j = Math.floor(this.rng() * (k + 1)); [who[k], who[j]] = [who[j], who[k]]; }
+      const lines = pts.map((c, k) => { const q = this.who(who[k]); return { c: this.addProp({ kind: 'clone', ...c, until: e.t + e.track + e.delay + 0.8, clip: e.clip }), who: who[k], dir: Math.atan2(q.z - c.z, q.x - c.x) }; });
+      for (const l of lines) if (l.who !== 'me') this.botHold[l.who] = [0.52, 0.6, 0.44, 0.68].map(k => ({ x: l.c.x * k, z: l.c.z * k })).find(q => !this.hazards.some(h => !(h.until <= this.t) && dist(h, q) <= h.r + 1.5)) ?? { x: l.c.x * 0.52, z: l.c.z * 0.52 };   // 지목된 파티원은 자기 분신 쪽(지속 장판이 없는 곳)으로 흩어진다
+      this.aims.push({ name: e.name, type: e.fx ?? 'aimLines', lines, lockAt: e.t + e.track, hitAt: e.t + e.track + e.delay, vel: deg(e.vel ?? 45), w: e.w ?? 9.9, len: e.len ?? 50, start: e.t, locked: false });
+    } else if (e.type === 'buster') {
+      // 어그로 대상에게 붙는 원(탱버·도약 추격). 내가 탱커면 파티원과 떨어져 받고, 아니면 탱커 곁을 피한다
+      const k = this.data.tankBot ?? 0, base = { r: e.r, hitAt: hit, color: 'red', chevron: e.chevron !== false };
+      this.add(this.tank ? { ...base, name: `${e.name} · 내가 받기`, kind: 'alone', shape: 'circle', follow: true, x: 0, z: 0 } : { ...base, name: e.name, kind: 'avoid', shape: 'circle', ...this.bots[k], track: k });
+    } else if (e.type === 'stackOn') {
+      // 쉐어: 파티원 한 명에게 원이 붙고 파티가 모인다. 터진 뒤 그 자리에 지속 장판
+      const k = e.bot ?? this.pickBots(1)[0], c = { x: this.bots[k].x, z: this.bots[k].z };
+      this.botHold[k] = c; this.bots = this.bots.map((_, i) => ({ x: c.x + Math.cos(i * 1.7) * 1.2, z: c.z + Math.sin(i * 1.7) * 1.2 }));
+      this.add({ name: e.name, kind: 'in', shape: 'circle', ...c, r: e.r ?? 3, hitAt: hit, color: 'yellow', reset: true, release: k, puddle: e.puddle ? { ...c, r: e.puddle.r, from: hit + (e.puddle.tick ?? 1), until: hit + e.puddle.dur, label: e.puddle.name ?? '쉐어 뒤 얼음 장판', start: hit } : null });
+    } else if (e.type === 'footTornado') {
+      // 발밑 회오리: 대상(나·파티원)을 따라다니는 원이 터지기 lock초 전에 멈추고, 터진 자리에 회오리. 터진 뒤 grace초 안에 못 나오면 휘말림
+      const who = e.withMe ? ['me', ...(e.helpers ? Object.keys(this.helperMirror).map(Number).slice(0, e.n - 1) : this.pickBots(e.n - 1))] : this.pickWho(e.n),   // helpers: 1파 대상이 줄 담당 파티원(마스터 추정)
+        lockAt = hit - (e.lock ?? 0.6), r = e.r ?? 4;
+      // 줄 담당이 맡을 거울은 끌려가 내린 자리에서 가까운 쪽으로 다시 나눈다
+      const km = this.keyMirror(), free = this.mirrors().filter(m => m !== km), hs = Object.keys(this.helperMirror).map(Number).filter(i => this.bots[i]);
+      const pairs = hs.flatMap(i => free.map(m => ({ i, m, d: dist(m, this.bots[i]) }))).sort((a, b) => a.d - b.d), done = new Set();
+      for (const pr of pairs) if (!done.has(pr.i) && !Object.entries(this.helperMirror).some(([j, m]) => done.has(+j) && m === pr.m)) { this.helperMirror[pr.i] = pr.m; done.add(pr.i); }
+      for (const w of who) {
+        const q = this.who(w);
+        this.add({ name: w === 'me' ? e.name : '', kind: 'foot', shape: 'circle', x: q.x, z: q.z, r, hitAt: hit, color: 'red', track: w, trackUntil: lockAt, quietLabel: w !== 'me', judgeKey: w === 'me' && !!e.judgeKey,
+          props: [{ kind: 'tornado', r: e.tr ?? 4, until: e.until, iceUntil: e.iceUntil, tick: e.grace ?? 1, label: '회오리에 휘말림', engulf: true }] });
+        if (w !== 'me') this.botHold[w] = { ...this.footSpot(w, lockAt), until: lockAt };
+      }
+      this.feet.push({ who, lockAt, hitAt: hit, r });
+    } else if (e.type === 'hintSpot') this.hints.push({ x: e.at[0], z: e.at[1], name: e.name, until: e.t + e.dur });
+    else if (e.type === 'lure') this.lure = { name: e.name, r: e.r ?? 4, start: e.t, hitAt: hit, then: e.then };
+    else if (e.type === 'botsWalk') for (let [i, v] of Object.entries(e.to)) { if (i === 'tank') { if (this.tank) continue; i = this.data.tankBot ?? 0; } if (v == null) delete this.botHold[i]; else this.botHold[i] = v; }   // tank: 탱커 파티원(내가 탱커면 건너뜀)
+    else if (e.type === 'sky') this.sky = { ...e };
+    else if (e.type === 'phase') this.phase = { name: e.label ?? e.name, until: e.t + e.dur };
+    else if (e.type === 'say') this.say = { text: e.text, until: e.t + (e.dur ?? 4) };
+    else if (e.type === 'dim') this.darkUntil = e.t + e.dur;
+  }
+  triPts(at, r = 25) { if (Array.isArray(at)) return at.map(([x, z]) => ({ x, z })); const k = at === 'mirror' ? this.tri : at === 'other' ? (this.tri === 'A' ? 'B' : 'A') : at; return TRI[k].map(a => polar(deg(a), r)); }
+  addProp(o) { const p = { id: ++this.propN, t0: this.t, until: 1e9, face: Math.atan2(-o.z, -o.x), ...o }; this.props.push(p); return p; }
+  propById(id) { return this.props.find(q => q.id === id); }
+  mirrors() { return this.props.filter(q => q.kind === 'mirror'); }
+  who(w) { return w === 'me' ? this.player : this.bots[w]; }
+  pickWho(n) { const c = ['me', ...this.bots.map((_, i) => i).filter(i => this.botRoles()[i] !== '탱')], out = []; while (out.length < n && c.length) out.push(c.splice(Math.floor(this.rng() * c.length), 1)[0]); return out; }
+  // 발밑 원을 놓을 자리: 줄 담당은 맡은 거울 앞(거울–가운데 선, r 15.5). 나머지는 닿을 수 있는 곳 가운데 표식·다른 회오리·0번 쪽 거울 앞 줄기·그 회오리를 얼릴 창 자리를 피한 곳
+  footSpot(w, lockAt = this.t + 99, since = this.t) {   // since: 그때부터 움직일 수 있음
+    const q = this.who(w), reach = (this.data.player.speed ?? 6) * Math.max(0.3, lockAt - Math.max(this.t, since)) - 0.5, m = w !== 'me' && this.helperMirror[w];
+    const has = m && [...this.props.filter(x => x.kind === 'tornado'), ...this.tele.filter(x => x.kind === 'foot' && x.trackUntil !== lockAt)].some(x => this.inFront(m, x));   // 이미 그 거울 앞에 회오리가 있으면 다른 데로
+    if (m && !has && this.props.includes(m) && dist(q, { x: m.x * 0.62, z: m.z * 0.62 }) <= reach) return { x: m.x * 0.62, z: m.z * 0.62 };
+    const km = this.keyMirror(), T = this.tele.find(x => x.kind === 'foot' && x.judgeKey) ?? (km && { x: km.x * 0.62, z: km.z * 0.62 });
+    // 회오리끼리 9.5m(사이로 지나갈 틈), 창 자리에서 6.5m
+    const keep = [...this.markers.map(x => ({ ...x, m: 6 })), ...this.props.filter(x => x.kind === 'tornado').map(x => ({ ...x, m: 9.5 })), ...Object.values(this.botHold).filter(v => v.until).map(v => ({ ...v, m: 9.5 })), ...this.tele.filter(x => x.kind === 'foot' && !(x.track === w && x.trackUntil === lockAt)).map(x => ({ ...x, m: 9.5 }))];   // 지금 놓는 원 말고는 내 원도 장애물
+    if (km && T) for (const c of this.triPts('other')) for (const k of [5, 6.5]) { const d = dist(c, T) || 1; keep.push({ x: T.x + (c.x - T.x) / d * k, z: T.z + (c.z - T.z) / d * k, m: 6.5 }); }
+    const keyLine = km ? { a: { x: km.x * 0.76, z: km.z * 0.76 }, b: { x: km.x * 0.24, z: km.z * 0.24 } } : null;
+    let best = null;
+    for (let i = -17; i <= 17; i++) for (let j = -17; j <= 17; j++) { const c = { x: i, z: j }; if (Math.hypot(i, j) > 16.5) continue;
+      const bad = keep.filter(k => dist(k, c) < k.m).length + (keyLine && segDist(c, keyLine.a, keyLine.b) < 6 ? 1 : 0), sc = dist(c, q) + 30 * bad + (dist(c, q) > reach ? 60 : 0);
+      if (!best || sc < best.sc) best = { ...c, sc }; }
+    return best ? { x: best.x, z: best.z } : { x: q.x, z: q.z };
+  }
+  pickBots(n) { const R = this.botRoles(), c = this.bots.map((_, i) => i).filter(i => R[i] !== '탱'); const out = []; while (out.length < n && c.length) out.push(c.splice(Math.floor(this.rng() * c.length), 1)[0]); return out; }
+  // 줄 담당 파티원: 탱커가 아닌 원딜·힐·근딜 순
+  helperBots(spec, n) { if (Array.isArray(spec)) return spec; const R = this.botRoles(), P = ['원딜', '힐', '근딜']; return this.bots.map((_, i) => i).filter(i => R[i] !== '탱').sort((a, b) => P.indexOf(R[a]) - P.indexOf(R[b])).slice(0, n); }
+  // 거울 앞: 거울에서 가운데 쪽으로 len m 안, 거울–가운데 선에서 w m 안
+  inFront(m, q) { const F = this.data.mirrorFront ?? {}, L = Math.hypot(m.x, m.z), ux = -m.x / L, uz = -m.z / L, dx = q.x - m.x, dz = q.z - m.z, al = dx * ux + dz * uz; return al >= 0 && al <= (F.len ?? 14) && Math.abs(dx * uz - dz * ux) <= (F.w ?? 4); }
+  updateBlocks() { const ice = this.props.filter(q => q.kind === 'ice' && q.until > this.t); for (const m of this.mirrors()) m.blocked = ice.some(q => this.inFront(m, q)); for (const s of this.tele) if (s.kind === 'mirror') s.spots = s.all.filter(c => !this.propById(c.mirror)?.blocked); }
+  markPos(l) { const m = this.markers.find(k => k.label === String(l)); return m ? { x: m.x, z: m.z } : null; }
+  // 0번 표식에서 가장 가까운 거울(내 창으로 막아야 하는 거울)과 그 앞 회오리
+  keyMirror() { const z = this.markPos(this.data.keyMark ?? '0'); return z ? this.mirrors().reduce((a, m) => !a || dist(m, z) < dist(a, z) ? m : a, null) : null; }
+  frontTornado(m, kinds = ['tornado']) { return this.props.filter(q => kinds.includes(q.kind) && q.until > this.t && this.inFront(m, q)).sort((a, b) => dist(a, m) - dist(b, m))[0] ?? null; }
+  mirrorName(m) { const k = this.markers.map(x => ({ x, d: dist(x, m) })).sort((a, b) => a.d - b.d)[0]; return k && Math.abs(Math.atan2(k.x.z, k.x.x) - Math.atan2(m.z, m.x)) % TAU < 0.27 ? `${k.x.label}번 쪽 거울` : `${Math.round((Math.atan2(m.z, m.x) * 180 / Math.PI + 360) % 360)}° 거울`; }
+  // 창을 받을 자리: 회오리 T에서 분신 c 쪽으로 (회오리 반경 + gap) m
+  lanceSpot(c, T) { const d = dist(c, T) || 1, k = T.r + (this.data.lanceGap ?? 1.5); return { x: T.x + (c.x - T.x) / d * k, z: T.z + (c.z - T.z) / d * k }; }
+  // 창 자리 가운데 지속 장판·바닥 밖이 아닌 곳(회오리 앞 분신 쪽, 없으면 회오리 뒤쪽)
+  freeSpot(c, T) { const d = dist(c, T) || 1, u = { x: (c.x - T.x) / d, z: (c.z - T.z) / d }, R = (this.data.arena.radius ?? 20) - 1;
+    return [5.5, 6, 6.5, 5, -5, -6.5, -8, -10].map(k => ({ x: T.x + u.x * k, z: T.z + u.z * k })).find(q => Math.hypot(q.x, q.z) < R && !this.hazards.some(h => h !== T.hz && !(h.until <= this.t) && dist(h, q) <= h.r + 0.6)) ?? this.lanceSpot(c, T); }
+  nearMirror(q) { return this.mirrors().reduce((a, m) => !a || dist(m, q) < dist(a, q) ? m : a, null); }
+  // 거울 쪽으로 걸린 채 바닥 반지름 edge에 닿는 자리
+  dragTo(q, m, edge) { const d = dist(m, q) || 1, ux = (m.x - q.x) / d, uz = (m.z - q.z) / d, pu = q.x * ux + q.z * uz, s = Math.max(0, -pu + Math.sqrt(Math.max(0, pu * pu - (q.x * q.x + q.z * q.z) + edge * edge))); return { x: q.x + ux * s, z: q.z + uz * s }; }
+  mirrorShape(m, e) {
+    const L = Math.hypot(m.x, m.z), ux = -m.x / L, uz = -m.z / L;
+    if (e.shape === 'line') return { shape: 'line', a: { x: m.x, z: m.z }, b: { x: m.x + ux * (e.len ?? 60), z: m.z + uz * (e.len ?? 60) }, w: e.w ?? 10 };
+    if (e.shape === 'ring') return { shape: 'ring', x: m.x, z: m.z, rIn: e.rIn ?? 10, rOut: e.rOut ?? 25 };
+    if (e.shape === 'fan') return { shape: 'sector', x: m.x, z: m.z, r: e.r ?? 28.8, dir: Math.atan2(uz, ux), half: deg(e.half ?? 45) };
+    return { shape: 'circle', x: m.x, z: m.z, r: e.r ?? 15 };
+  }
+  // 유도 자리: 창이 아직이면 0번, 0번 쪽 거울이 막혔으면 0번, 아니면 그 거울 앞 표식. then이 있으면 판정 뒤 그 표식
+  lureSpot() {
+    const L = this.lure; if (!L) return null; const z = this.markPos(this.data.keyMark ?? '0');
+    if (L.done) return this.markPos(L.then);
+    const km = this.keyMirror(); if (this.lances.length || !km || km.blocked) return z;
+    return this.markers.map(x => ({ x, d: dist(x, km) })).sort((a, b) => a.d - b.d)[0]?.x ?? z;
+  }
+  botGoal(i) {
+    const hv = this.botHold[i]; if (hv?.until != null && this.t > hv.until) delete this.botHold[i];
+    if (this.lure && !this.tank && +i === (this.data.tankBot ?? 0)) { const s = this.lureSpot(); if (s) return s; }
+    const v = this.botHold[i]; if (v == null) return null;
+    if (Array.isArray(v)) return { x: v[0], z: v[1] };
+    if (typeof v === 'string' && v.startsWith('mark:')) return this.markPos(v.slice(5));
+    if (v.lance && v.T) {   // 창 자리: 아직 발밑 원을 끌고 있으면 그 원부터 놓고, 지속 장판이 바뀌면 다시 고른다
+      if (v.prev?.until > this.t && this.tele.some(x => x.kind === 'foot' && x.track === +i && !(x.trackUntil <= this.t))) return v.prev;
+      return { ...this.freeSpot(v.c, v.T), lance: true }; }
+    return v;
+  }
+  // 거리 짧은 짝부터 분신·사람을 하나씩 잇는다(후보: 나와 줄 담당 파티원). 내 줄을 맨 앞에
+  tetherPreview(L) {
+    const pairs = [], out = [];
+    for (const c of L.clones) for (const w of ['me', ...L.helpers]) pairs.push({ c, who: w, d: dist(c, this.who(w)) });
+    pairs.sort((a, b) => a.d - b.d);
+    for (const pr of pairs) if (!out.some(x => x.c === pr.c || x.who === pr.who)) out.push({ c: pr.c, who: pr.who });
+    return out.sort((a, b) => (a.who === 'me' ? 0 : 1) - (b.who === 'me' ? 0 : 1));
+  }
+  pickTethers(L) {
+    L.tethers = this.tetherPreview(L);
+    const km = this.keyMirror(); L.key = km; L.keyT = km ? this.frontTornado(km) : null;
+    // 줄 담당 파티원은 확률 skill로 0번 쪽이 아닌 거울 앞 회오리를 맡는다(block), 아니면 제자리
+    const need = L.want === 'block' ? this.mirrors().filter(m => m !== km).map(m => this.frontTornado(m)).filter(Boolean) : [];
+    for (const tt of L.tethers) {
+      if (tt.who === 'me') continue;
+      let g = { x: this.bots[tt.who].x, z: this.bots[tt.who].z };
+      if (need.length && this.rng() < L.skill) { const me = this.bots[tt.who], k = need.reduce((a, T, j) => dist(this.lanceSpot(tt.c, T), me) < dist(this.lanceSpot(tt.c, need[a]), me) ? j : a, 0); const T = need.splice(k, 1)[0]; g = { ...this.freeSpot(tt.c, T), lance: true, c: tt.c, T, prev: this.botHold[tt.who] }; }
+      this.botHold[tt.who] = g;
     }
   }
+  fireLance(L) {
+    const froze = [];
+    for (const tt of L.tethers) {
+      const q = this.who(tt.who), d = dist(q, tt.c) || 1, b = { x: q.x + (q.x - tt.c.x) / d * L.ext, z: q.z + (q.z - tt.c.z) / d * L.ext };
+      for (const T of this.props.filter(x => x.kind === 'tornado' && x.until > this.t && segDist(x, tt.c, b) <= x.r)) {
+        T.kind = 'ice'; T.frozenAt = this.t; if (T.iceUntil) T.until = T.iceUntil; if (T.hz) T.hz.until = this.t; froze.push({ T, who: tt.who });
+      }
+      this.spears.push({ a: { x: tt.c.x, z: tt.c.z }, b, t0: this.t, mine: tt.who === 'me' });
+      if (tt.who !== 'me') delete this.botHold[tt.who];
+    }
+    this.updateBlocks(); L.fired = true;
+    const mine = L.tethers.some(x => x.who === 'me'), ice = froze.filter(f => f.who === 'me').map(f => f.T), by = ice.map(T => this.mirrors().find(m => this.inFront(m, T))).filter(Boolean), nb = this.mirrors().filter(m => m.blocked).length;
+    if (L.want === 'freeze') this.result(L.name, ice.length > 0, ice.length ? `내 창이 회오리 ${ice.length}개를 얼림` : mine ? '창이 회오리를 지나지 않음 — 분신과 회오리를 잇는 선 위, 회오리 바로 뒤(분신 쪽)에 서야 함' : '줄을 받지 못함');
+    else if (L.want === 'block') {
+      const ok = !!L.key && by.includes(L.key), nm = L.key ? this.mirrorName(L.key) : '거울';
+      const tail = L.key?.blocked ? `(${nm}은 파티원 창이 우연히 막음)` : `— ${nm}이 열려 있음`;
+      this.result(L.name, ok, ok ? `내 얼음이 ${nm}을 막음 (거울 ${nb}/${this.mirrors().length}장 막힘)` : !mine ? '줄을 받지 못함' : by.length ? `다른 거울 앞을 얼림 ${tail}` : ice.length ? `얼린 회오리가 거울 앞이 아님 ${tail}` : `창이 ${nm} 앞 회오리를 지나지 않음 — 그 회오리와 내 분신을 잇는 선 위, 회오리 바로 뒤에 서야 함`);
+    }
+  }
+  // 1파 내 회오리: 0번 쪽 거울 앞(거울–가운데 선 위)에 놓였는지
+  judgeFoot(s) {
+    const km = this.keyMirror(); if (!km) return; const nm = this.mirrorName(km), ok = this.inFront(km, s), a = Math.round((Math.atan2(s.z, s.x) * 180 / Math.PI + 360) % 360), r = Math.hypot(s.x, s.z).toFixed(0);
+    const near = this.markers.map(x => ({ x, d: dist(x, s) })).sort((u, v) => u.d - v.d)[0];
+    this.result(s.name, ok, ok ? `내 회오리를 ${nm} 앞에 놓음` : `거울 앞이 아님 — 회오리가 ${a}° r${r}m${near && near.d < 6 ? `(${near.x.label}번 표식 곁)` : ''}에 생김. ${nm}과 가운데를 잇는 선 위(거울에서 14m 안)에 놓아야 함`);
+  }
+  // 거울 던전 진행: 줄·창, 조준, 끌려감, 유도 판정, 소품 수명
+  stepMirror() {
+    const p = this.player;
+    for (const s of this.tele) if (s.track != null && !(s.trackUntil <= this.t)) { const b = this.who(s.track); s.x = b.x; s.z = b.z; }
+    for (const F of this.feet) if (!F.out && this.t >= F.lockAt) { F.out = true;   // 원이 멈추면 파티원은 가운데 쪽으로 빠져나온다
+      for (const s of this.tele.filter(x => x.kind === 'foot' && x.hitAt === F.hitAt && x.track !== 'me')) { const d = Math.hypot(s.x, s.z) || 1, k = Math.max(0, d - F.r - 3) / d; if (!this.botHold[s.track]?.lance) this.botHold[s.track] = { x: s.x * k, z: s.z * k, until: F.hitAt + 1.5 }; } }   // 창을 맡은 파티원은 창 자리를 지킨다
+    this.feet = this.feet.filter(F => this.t < F.hitAt);
+    for (const L of this.lances) { if (!L.tethers && this.t >= L.pickAt) this.pickTethers(L); if (L.tethers && !L.fired && this.t >= L.fireAt) this.fireLance(L); }
+    this.lances = this.lances.filter(L => !L.fired);
+    for (const A of this.aims) {
+      if (!A.locked) for (const l of A.lines) { const q = this.who(l.who), want = Math.atan2(q.z - l.c.z, q.x - l.c.x); let da = (want - l.dir) % TAU; if (da > Math.PI) da -= TAU; if (da < -Math.PI) da += TAU; const mx = A.vel * (this.t - (A.last ?? A.start)); l.dir += Math.max(-mx, Math.min(mx, da)); }
+      A.last = this.t;
+      if (!A.locked && this.t >= A.lockAt) { A.locked = true; this.tele.push({ start: this.t, type: A.type, noDodge: false, name: A.name, kind: 'avoid', shape: 'multi', spots: A.lines.map(l => this.aimShape(A, l)), hitAt: A.hitAt, color: 'red', locked: true }); }
+    }
+    for (const A of this.aims) if (this.t >= A.lockAt && !A.freed) { A.freed = true; for (const l of A.lines) if (l.who !== 'me') delete this.botHold[l.who]; }
+    this.aims = this.aims.filter(A => this.t < A.hitAt);
+    const L = this.lure;
+    if (L && !L.done && this.t >= L.hitAt) { const s = this.lureSpot();
+      if (this.tank) { const d = dist(this.boss, s); this.result(L.name, d <= L.r, d <= L.r ? '보스를 제자리로 유도' : `보스가 유도할 자리에서 ${d.toFixed(0)}m 떨어짐`); }
+      if (L.then) L.done = true; else this.lure = null; }
+    if (this.props.some(q => q.until <= this.t)) { this.props = this.props.filter(q => q.until > this.t); this.updateBlocks(); }
+    this.spears = this.spears.filter(s => this.t - s.t0 < 1);
+    if (p.drag) { const g = p.drag, u = Math.min(1, (this.t - g.t0) / g.dur); p.x = g.from.x + (g.to.x - g.from.x) * u; p.z = g.from.z + (g.to.z - g.from.z) * u; p.y = 3 * Math.sin(Math.PI * u); if (u >= 1) { p.drag = null; p.y = 0; } }
+  }
+  aimShape(A, l) { return { shape: 'line', a: { x: l.c.x, z: l.c.z }, b: { x: l.c.x + Math.cos(l.dir) * A.len, z: l.c.z + Math.sin(l.dir) * A.len }, w: A.w }; }
 
   resolve(s) {
     const p = this.player, safe = p.iframe > 0 && !s.noDodge;
-    if (s.kind === 'avoid') { const hit = inside(s, p) && !safe; if (hit && s.setNote) this.note = s.setNote; if (!s.quiet || hit) this.result(s.name, !hit, hit ? (s.setNote ? `맞아서 내 음표가 ${s.setNote}(으)로 바뀜` : '범위 안에서 맞음') : '회피'); }
+    if (s.kind === 'mirror') {
+      const nb = s.all.length - s.spots.length, hit = s.spots.length > 0 && inside(s, p) && !safe;
+      if (!s.spots.length) this.result(s.name, true, `거울 ${s.all.length}장 모두 얼음이 막음`);
+      else this.result(s.name, !hit, (hit ? '거울 복사 공격에 맞음' : '회피') + (nb ? ` (얼음이 ${nb}장 막음)` : ' (막힌 거울 없음)'));
+      if (s.spots.length && s.failFreeze) { this.freezeUntil = Math.max(this.freezeUntil, this.t + s.failFreeze); this.freezeText = '빙결 — 거울 복사를 막지 못함'; this.result(`${s.name} · 빙결`, false, `막지 못한 거울 ${s.spots.length}장 — ${s.failFreeze}초 빙결`); }
+    }
+    else if (s.kind === 'drag') {
+      const m = this.nearMirror(p); if (!m) return;
+      p.drag = { from: { x: p.x, z: p.z }, to: this.dragTo(p, m, s.edge), t0: this.t, dur: s.pull }; this.freezeUntil = Math.max(this.freezeUntil, this.t + s.lock); this.freezeText = '회오리에 휘말려 끌려감(이동·스킬 잠김)';
+      this.bots.forEach((b, i) => { const mb = this.nearMirror(b); this.botDrag[i] = { from: { x: b.x, z: b.z }, to: this.dragTo(b, mb, s.edge), t0: this.t, dur: s.pull, until: this.t + s.lock }; });
+      this.result(s.name, true, `${this.mirrorName(m)} 쪽으로 끌려감(회피 불가 — 정보)`);
+    }
+    else if (s.kind === 'avoid') { const hit = inside(s, p) && !safe; if (hit && s.setNote) this.note = s.setNote; if (!s.quiet || hit) this.result(s.name, !hit, hit ? (s.setNote ? `맞아서 내 음표가 ${s.setNote}(으)로 바뀜` : '범위 안에서 맞음') : '회피'); }
     else if (s.kind === 'noteDrop') { const dmin = Math.min(...this.bots.map(b => dist(b, p))), ok = dmin >= s.r, N = this.data.partyNotes ?? [];
       this.result(s.name, ok, ok ? `흩어져서 내 물방울을 따로 떨굼(가장 가까운 팀원 ${dmin.toFixed(0)}m)` : `팀원과 너무 가까움 ${dmin.toFixed(0)}m — 물방울이 겹침`);
       this.bubbles = [{ x: p.x, z: p.z, note: this.note, mine: true }, ...this.bots.map((b, i) => ({ x: b.x, z: b.z, note: N[i] }))]; this.bots = this.partySpots(this.room); }
@@ -409,7 +630,7 @@ export class Sim {
     }
     }
     while (this.pending.length && this.pending[0].t <= this.t) this.spawn(this.pending.shift());
-    this.moveBoss(dt); this.moveBots(dt);
+    this.moveBoss(dt); this.moveBots(dt); this.stepMirror();
     // 넉백 구슬
     for (const o of this.orbs.filter(o => o.hitAt <= this.t)) {
       const dd = dist(o, p);
@@ -528,7 +749,9 @@ export class Sim {
       }
     }
     this.hazards = this.hazards.filter(h => !(h.until <= this.t));
-    for (const h of this.hazards) { const i = dist(h, p) <= h.r; if (i && !h.in) this.result(h.label ?? '독 장판', false, '밟으면 안 되는 자리를 밟음'); h.in = i; }
+    for (const h of this.hazards) { const i = dist(h, p) <= h.r && !(h.from > this.t);   // from 전에는 무해, 끌려가는 중에는 판정 없음
+      if (i && !h.in && !p.drag) { if (h.engulf) { this.result(h.label, false, '회오리 안에 남음 — 2초 공중에 떠 이동·스킬 잠김(터진 뒤 1초 안에 빠져나와야 함)'); p.drag = { from: { x: p.x, z: p.z }, to: { x: p.x, z: p.z }, t0: this.t, dur: 2 }; this.freezeUntil = Math.max(this.freezeUntil, this.t + 2); this.freezeText = '회오리에 휘말림'; } else this.result(h.label ?? '독 장판', false, '밟으면 안 되는 자리를 밟음'); }
+      h.in = i; }
     // 번호 순 강타
     const sk = this.strikes;
     if (sk) {
@@ -618,6 +841,10 @@ export class Sim {
       if (s.destroy) for (const i of s.destroy) this.tiles[i] = 2;
       if (s.tileOp === 'collapse') this.tiles = this.tiles.map(v => v === 1 ? 2 : v);
       if (s.bossTo) this.boss = { x: s.bossTo[0], z: s.bossTo[1] };
+      if (s.props) for (const o0 of s.props) { const o = { ...o0, x: o0.x ?? s.x, z: o0.z ?? s.z }, pr = this.addProp(o); pr.hz = { x: o.x, z: o.z, r: o.r, start: this.t, from: this.t + o.tick, until: o.until, label: o.label, engulf: o.engulf }; this.hazards.push(pr.hz); }
+      if (s.judgeKey) this.judgeFoot(s);
+      if (s.puddle) this.hazards.push({ ...s.puddle });
+      if (s.release != null) delete this.botHold[s.release];
     }
     for (const s of due.filter(s => s.type !== 'lasers')) this.resolve(s);
     const ls = due.filter(s => s.type === 'lasers');
@@ -700,17 +927,23 @@ export class Sim {
   moveBots(dt) {
     if (!this.data.botsMove) return;
     const roles = this.botRoles(), Rr = (this.data.arena.radius ?? 30) - 1.5, sp = (this.data.player.speed ?? 6) * dt;
-    const soon = this.tele.filter(s => s.kind === 'avoid' && (s.showFrom ?? s.start) <= this.t && s.hitAt - this.t <= 3 && !s.follow);
-    const bad = q => soon.some(s => inside(s, q));
+    const soon = this.tele.filter(s => (s.kind === 'avoid' || s.kind === 'mirror') && (s.showFrom ?? s.start) <= this.t && s.hitAt - this.t <= 3 && !s.follow);
+    const hz = this.data.botsAvoidHazards ? [...this.hazards.filter(h => !(h.from > this.t + 1)), ...this.tele.filter(s => s.kind === 'alone' && s.follow && s.hitAt - this.t <= 3).map(s => ({ ...this.player, r: s.r + 0.5 }))] : [];   // 거울 던전: 지속 장판과 내게 붙은 탱버 원도 피한다
     this._bots.forEach((b, i) => {
-      let g = this._goal?.[i] ?? this.formation(i, roles[i]);
+      const bd = this.botDrag[i];
+      if (bd) { const u = Math.min(1, (this.t - bd.t0) / bd.dur); b.x = bd.from.x + (bd.to.x - bd.from.x) * u; b.z = bd.from.z + (bd.to.z - bd.from.z) * u; if (this.t >= bd.until) delete this.botDrag[i]; return; }
+      const own = this.botGoal(i), bad = q => soon.some(s => s.track !== i && !(own?.lance && s.kind === 'mirror') && inside(s, q)) || hz.some(h => dist(h, q) <= h.r + 0.5);   // 자기에게 붙은 원, 창을 맡은 동안의 거울 공격(얼음이 막을 것)은 피하지 않는다
+      let g = own ?? this._goal?.[i] ?? this.formation(i, roles[i]);
       if (bad(b) || bad(g)) {   // 장판 안이면 가장 가까운 안전한 자리로
         let best = null;
         for (let k = 0; k < 16; k++) for (const d of [3, 6, 9, 13, 18]) { const q = { x: b.x + Math.cos(k * TAU / 16) * d, z: b.z + Math.sin(k * TAU / 16) * d }; if (Math.hypot(q.x, q.z) > Rr || bad(q)) continue; if (!best || d < best.d) best = { ...q, d }; }
         if (best && bad(b)) g = best; else if (bad(g)) g = b;
       }
       const dx = g.x - b.x, dz = g.z - b.z, l = Math.hypot(dx, dz);
-      if (l > 0.3) { const st = Math.min(sp, l); b.x += dx / l * st; b.z += dz / l * st; const r = Math.hypot(b.x, b.z); if (r > Rr) { b.x *= Rr / r; b.z *= Rr / r; } }
+      let ux = dx / (l || 1), uz = dz / (l || 1);
+      if (hz.length && l > 0.3 && !bad(b)) { const a0 = Math.atan2(uz, ux), blocked = a => { const q = { x: b.x + Math.cos(a) * Math.min(1.5, l), z: b.z + Math.sin(a) * Math.min(1.5, l) }; return hz.some(h => dist(h, q) <= h.r + 0.5); };   // 지속 장판에 막히면 옆으로 돌아간다
+        if (blocked(a0)) for (const da of [0.4, -0.4, 0.8, -0.8, 1.2, -1.2, 1.6, -1.6, 2.1, -2.1]) if (!blocked(a0 + da)) { ux = Math.cos(a0 + da); uz = Math.sin(a0 + da); break; } }
+      if (l > 0.3) { const st = Math.min(sp, l); b.x += ux * st; b.z += uz * st; const r = Math.hypot(b.x, b.z); if (r > Rr) { b.x *= Rr / r; b.z *= Rr / r; } }
     });
   }
   // 보스 이동: 예약된 돌진·도약·순간이동을 처리하고, 한가할 때 탱커(나)를 따라온다
@@ -728,8 +961,8 @@ export class Sim {
       if (mv.mode === 'walk') this.bossWalking = true;
       if (dist(mv.to, mv.from) > 0.5) look = mv.to;
       if (u >= 1) this.bmove = null;
-    } else if (this.tank && B.chase !== false && this.t >= this.bossHoldUntil && this.bossScale === 1 && this.data.noCurtain) {
-      const g = this.player, d = dist(g, b), reach = B.reach ?? 5;
+    } else if ((this.tank || B.followAggro) && B.chase !== false && this.t >= this.bossHoldUntil && this.bossScale === 1 && this.data.noCurtain) {   // followAggro: 탱커 파티원도 따라간다
+      const g = this.aggro(), d = dist(g, b), reach = B.reach ?? 5;
       if (d > reach + 0.5) { const st = Math.min((B.speed ?? 3) * dt, d - reach); this.boss = { x: b.x + (g.x - b.x) / d * st, z: b.z + (g.z - b.z) / d * st }; this.bossWalking = true; }
     }
     if (dist(look, this.boss) > 0.3 && this.bossScale === 1) {
@@ -823,7 +1056,30 @@ export class Sim {
     for (const C of this.cannons) for (const sh of C.shots) out.push({ shape: 'circle', ...(sh.who === 'me' ? this.player : this.bots[sh.who]), r: sh.r, name: C.name, kind: 'show', color: 'red', start: this.t, hitAt: C.lockAt });
     for (const L of this.lasers) for (const ln of this.laserLines(L)) out.push({ shape: 'line', ...ln, w: L.width, name: L.name, kind: 'show', color: 'red', start: this.t, hitAt: L.lockAt });
     if (this.spin) { const sp = this.spin; out.push({ ...this.spinShape(this.t), name: sp.name, kind: 'avoid', color: 'blue', start: sp.t0, hitAt: this.t < sp.t0 + sp.warn ? sp.t0 + sp.warn : sp.end, live: this.t >= sp.t0 + sp.warn }); }
+    this.visibleMirror(out);
     return out;
+  }
+  // 거울 던전 표시: 조준 중인 직선(흰 조준선 + 연한 띠), 얼음이 막은 거울 공격, 파티원 발밑 끌어당김 원, 연습 모드(hint) 정답 자리
+  visibleMirror(out) {
+    for (const A of this.aims) if (!A.locked) A.lines.forEach((l, k) => { const sh = this.aimShape(A, l), T = { kind: 'show', start: A.start, hitAt: A.lockAt, quietLabel: true };
+      out.push({ ...sh, ...T, name: k ? '' : `${A.name} (조준 중)`, color: 'red', faint: true }, { ...sh, ...T, name: '', w: 0.25, color: 'white', aim: true }); });
+    for (const s of this.tele) {
+      if (s.kind === 'mirror') for (const c of s.all) if (!s.spots.includes(c)) out.push({ ...c, name: '얼음이 막음', kind: 'show', color: 'blue', start: s.start, hitAt: s.hitAt, blockedBy: true, quietLabel: true });
+      if (s.kind === 'drag') for (const b of this.bots) out.push({ shape: 'circle', x: b.x, z: b.z, r: s.r, name: '', kind: 'avoid', color: 'red', start: s.start, hitAt: s.hitAt, quietLabel: true });
+    }
+    if (!this.data.hint) return;
+    const G = (q, name, r = 1.5) => q && out.push({ shape: 'circle', x: q.x, z: q.z, r, name, kind: 'show', color: 'green', start: this.t, hitAt: this.t + 1, hint: true });
+    for (const L of this.lances) {
+      const my = L.tethers?.find(x => x.who === 'me'); if (!my) continue;
+      const T = L.want === 'block' ? L.keyT : this.props.filter(q => q.kind === 'tornado').sort((a, b) => dist(this.lanceSpot(my.c, a), this.player) - dist(this.lanceSpot(my.c, b), this.player))[0];
+      if (T) G(this.lanceSpot(my.c, T), '창 받을 자리(연습 모드)');
+    }
+    for (const s of this.tele) if (s.kind === 'mirror' && s.spots.length) { const m = this.propById(s.spots[0].mirror);   // 도넛은 거울 바로 앞, 나머지는 0번
+      if (s.mshape === 'ring') G({ x: m.x * 0.7, z: m.z * 0.7 }, '거울 바로 앞(연습 모드)', 2); else G(this.markPos(this.data.keyMark ?? '0'), '안전(연습 모드)'); }
+    if (this.lure && this.tank && !this.lure.done) G(this.lureSpot(), '보스를 데려갈 자리(연습 모드)', this.lure.r);
+    for (const h of this.hints) if (this.t < h.until && (!h.role || h.role === this.role)) G(h, h.name, 2);
+    const km = this.keyMirror(), mf = this.tele.find(s => s.kind === 'foot' && s.track === 'me' && s.judgeKey && !(s.trackUntil <= this.t));
+    if (km && mf) G({ x: km.x * 0.62, z: km.z * 0.62 }, '내 원을 놓을 자리(연습 모드)', 2);
   }
   orbitPos(o) { const a0 = (o.ang + o.vel * Math.max(0, this.t - o.t0)) * Math.PI / 180; return Array.from({ length: o.n }, (_, k) => ({ x: Math.cos(a0 + k * TAU / o.n) * o.R, z: Math.sin(a0 + k * TAU / o.n) * o.R })); }
   aimDir(a) { const n = [this.player, ...this.bots].reduce((m, q) => dist(q, a) < dist(m, a) ? q : m); return Math.atan2(n.z - a.z, n.x - a.x); }
